@@ -74,6 +74,26 @@ h2{font-size:17px;margin:18px 0 8px;color:var(--navy)}
 .hidden{display:none!important}
 @media(max-width:600px){header h1{font-size:16px}.card .acts{width:100%}}
 
+
+/* ===== المكتب الافتراضي ===== */
+.brief{background:linear-gradient(135deg,#0b1f3a,#13294b);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.brief .who{display:flex;gap:10px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:#fff;flex:0 0 auto;box-shadow:0 0 0 3px var(--c,#14b8a6)}
+.brief ol{margin:10px 0 0;padding-right:20px;font-size:14px;line-height:1.9}
+.floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.desk{background:#fff;border-radius:18px;padding:12px;box-shadow:0 2px 10px #0b1f3a14;border-top:5px solid var(--c,#14b8a6)}
+.desk .hd{display:flex;gap:10px;align-items:center;cursor:pointer}
+.desk .nm{font-weight:800;color:var(--navy);font-size:15px}
+.desk .rl{font-size:12px;color:var(--muted)}
+.desk .say{background:#f8fafc;border-radius:12px;padding:8px 10px;font-size:13px;margin-top:10px;position:relative}
+.desk .say::before{content:'';position:absolute;top:-7px;right:20px;border:7px solid transparent;border-top:0;border-bottom-color:#f8fafc}
+.lamp{width:12px;height:12px;border-radius:50%;margin-right:auto;flex:0 0 auto}
+.lamp.r{background:#ef4444;box-shadow:0 0 8px #ef4444}.lamp.y{background:#f2b705;box-shadow:0 0 8px #f2b705}.lamp.g{background:#16a34a;box-shadow:0 0 8px #16a34a}
+.job{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.job:last-child{border-bottom:0}
+.job .jt{flex:1;min-width:160px}
+.job .jt b{display:block;font-size:13px;color:var(--navy)}
+.cntb{background:var(--c,#14b8a6);color:#fff;border-radius:12px;padding:0 9px;font-size:12px;font-weight:800}
 /* ===== خريطة وإنفوجراف ===== */
 .goalbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--navy),#1e3a6b);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
 .goalbox .gt{flex:1;min-width:200px}
@@ -502,14 +522,14 @@ function tlItem(f){
 }
 
 /* ================== العرض ================== */
-var TABS=[['map','🗺 الخريطة'],['follow','⏰ المتابعة'],['companies','🏢 الشركات'],['money','💰 الفلوس'],['fin','🧮 حساباتي'],['settings','⚙ إعدادات']];
+var TABS=[['map','🗺 الخريطة'],['office','🤖 المكتب'],['follow','⏰ المتابعة'],['companies','🏢 الشركات'],['money','💰 الفلوس'],['fin','🧮 حساباتي'],['settings','⚙ إعدادات']];
 function render(){
   if(!db.fin)db.fin=defaultFin();GOAL.amount=num(db.fin.goal)||257000;GOAL.end=db.fin.deadline||GOAL.end;
   var c=overdueCount(),act=tab==='company'?'companies':(tab==='sales'||tab==='broker')?'map':tab;
   document.getElementById('nav').innerHTML=TABS.map(function(t){
     return '<button class="'+(act===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='follow'&&c?'<span class="cnt">'+c+'</span>':'')+'</button>'}).join('');
   if(tab==='company'&&!co(curCo))tab='companies';
-  var fn=({map:vMap,follow:vFollow,companies:vCompanies,company:vCompany,sales:vSec,broker:vSec,money:vMoney,fin:vFin,settings:vSettings})[tab]||vMap;
+  var fn=({map:vMap,follow:vFollow,companies:vCompanies,company:vCompany,sales:vSec,broker:vSec,money:vMoney,fin:vFin,office:vOffice,settings:vSettings})[tab]||vMap;
   document.getElementById('view').innerHTML=fn();
 }
 function go(t){tab=t;q='';fStage='';if(t!=='company')curCo='';render();window.scrollTo(0,0)}
@@ -591,6 +611,71 @@ function finSave(id){var n=document.getElementById('fi_n').value.trim();if(!n){a
   if(id)Object.assign(db.fin.items.find(function(x){return x.id===id}),o);else{o.id=uid();db.fin.items.push(o)}
   logIt('حساباتي: '+n+' = '+money(o.amount),'حساباتي');save();closeM();render()}
 function finDel(id){if(!confirm('تحذف البند ده؟'))return;db.fin.items=db.fin.items.filter(function(x){return x.id!==id});save();closeM();render()}
+
+
+/* ================== 🤖 المكتب الافتراضي ================== */
+var officeOpen={};
+function dSince(t){var d=new Date(t);return isNaN(d)?999:Math.floor((Date.now()-d)/86400000)}
+function job(title,sub,btns){return '<div class="job"><div class="jt"><b>'+esc(title)+'</b>'+(sub?'<span style="color:var(--muted)">'+esc(sub)+'</span>':'')+'</div>'+(btns||'')+'</div>'}
+function bWa(phone,name){return phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(phone,name))+'">واتساب</a>':''}
+function bEd(sec,id){return '<button class="btn sm ghost" onclick="openForm(\''+sec+'\',\''+id+'\')">فتح</button>'}
+function staff(){
+  var now=new Date(),t1=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),out=[];
+  var fu=followUps().filter(function(f){return new Date(f.x.followUp)<t1});
+  var late=fu.filter(function(f){return dueInfo(f.x.followUp)&&dueInfo(f.x.followUp).c==='late'});
+  var wait=(db.waiting||[]).filter(function(w){return w.status==='مستني'});
+  var waitOld=wait.filter(function(w){return dSince(w.sentAt)>=1});
+  // نور — المتابعة
+  var j=fu.slice(0,6).map(function(f){var x=f.x;return job(f.title,(dueInfo(x.followUp)||{}).l||'',bWa(x.phone,f.sec==='broker'?(x.contact||x.name):x.name)+'<button class="btn sm teal" onclick="doneFu(\''+f.sec+'\',\''+x.id+'\')">تم ✓</button><button class="btn sm ghost" onclick="snooze(\''+f.sec+'\',\''+x.id+'\')">بكرة</button>')})
+    .concat(waitOld.slice(0,4).map(function(w){return job('ابعت تاني لـ '+w.who,'مستني رده '+ago(w.sentAt),(w.phone?'<a class="btn sm wa" target="_blank" href="https://wa.me/'+waNumber(w.phone)+'">واتساب</a>':'')+'<button class="btn sm teal" onclick="waitDone(\''+w.id+'\',\'رد\')">ردّ ✓</button>')}));
+  out.push({id:'noor',av:'⏰',nm:'نور',rl:'مسؤولة المتابعة',c:'#ef4444',n:fu.length+waitOld.length,
+    say:fu.length||waitOld.length?'عندك '+fu.length+' متابعة النهارده'+(late.length?' منهم '+late.length+' متأخرين':'')+(waitOld.length?'، و'+waitOld.length+' مستنيين رد من أكتر من يوم':'')+'. ابدأ بالمتأخر.':'مفيش متابعات النهارده، كله تمام 👌',jobs:j});
+  // سارة — المبيعات
+  var fresh=db.sales.filter(function(x){return x.stage==='جديد'&&!x.followUp});
+  var stuck=db.sales.filter(function(x){return (x.stage==='مهتم'||x.stage==='عرض سعر')&&dSince(x.updated)>=3});
+  j=stuck.slice(0,4).map(function(x){return job(x.name+' — '+x.stage,'واقف من '+dSince(x.updated)+' يوم',bWa(x.phone,x.name)+bEd('sales',x.id))})
+    .concat(fresh.slice(0,5).map(function(x){return job(x.name,'عميل جديد لسه محدش كلمه'+(x.companyId?' · '+coName(x.companyId):''),bWa(x.phone,x.name)+'<button class="btn sm teal" onclick="setStage(\'sales\',\''+x.id+'\',\'تم التواصل\')">كلمته ✓</button>')}));
+  out.push({id:'sara',av:'👩‍💼',nm:'سارة',rl:'مسؤولة المبيعات',c:'#0ea5e9',n:fresh.length+stuck.length,
+    say:(fresh.length?fresh.length+' عميل جديد محدش كلمهم. ':'')+(stuck.length?stuck.length+' عميل مهتم واقفين من 3 أيام أو أكتر، دول أقرب ناس للبيع. ':'')+(!fresh.length&&!stuck.length?'كل العملاء متابَعين. محتاجين أرقام جديدة، ارفع ملف أرقام.':''),jobs:j});
+  // مريم — العمرة
+  var won=umrahWon(),trip=new Date('2026-12-23'),close=new Date('2026-12-09'),dl=Math.max(0,Math.ceil((close-now)/86400000)),need=Math.max(0,5-won);
+  var hot=db.sales.filter(function(x){return /نسمات|عمر/.test(coName(x.companyId)+(x.company||''))&&(x.stage==='مهتم'||x.stage==='عرض سعر')});
+  j=hot.slice(0,5).map(function(x){return job(x.name+' — '+x.stage,'مرشح للرحلة',bWa(x.phone,x.name)+'<button class="btn sm teal" onclick="setStage(\'sales\',\''+x.id+'\',\'تم البيع\')">حجز ✓</button>')});
+  out.push({id:'mariam',av:'🕋',nm:'مريم',rl:'مسؤولة العمرة (أم عمر)',c:'#16a34a',n:need,
+    say:now>trip?'رحلة 23 ديسمبر عدّت. اتحجز '+won+' عميل.':(need?'رحلة 23 ديسمبر: اتحجز '+won+' من 5. الحجز بيقفل تقريبًا '+close.toLocaleDateString('ar-EG')+' (فاضل '+dl+' يوم). محتاج '+need+' كمان، يعني حوالي '+(dl?Math.ceil(need/Math.max(1,dl)*7):need)+' في الأسبوع. عندك '+hot.length+' مهتمين.':'✅ الـ5 عملاء اتحجزوا للرحلة!'),jobs:j});
+  // عمر — الوساطة
+  var bAct=db.broker.filter(function(x){return LOST.indexOf(x.stage)<0&&x.stage!=='عمولة محصلة'}),bStuck=bAct.filter(function(x){return dSince(x.updated)>=3});
+  j=bAct.slice().sort(function(a,b){return (a.updated||0)-(b.updated||0)}).slice(0,5).map(function(x){return job(x.name+' — '+(x.stage||''),'آخر تحديث من '+dSince(x.updated)+' يوم'+(x.commission?' · عمولة '+money(x.commission):''),bWa(x.phone,x.contact||x.name)+bEd('broker',x.id))});
+  out.push({id:'omar',av:'🏨',nm:'عمر',rl:'مسؤول الوساطة',c:'#8b5cf6',n:bStuck.length,
+    say:bAct.length?bAct.length+' جهة شغالة'+(bStuck.length?'، منهم '+bStuck.length+' واقفين من 3 أيام. الجروبات محتاجة أسعار بسرعة قبل ما تروح لحد تاني.':'، وكلهم بيتحركوا.'):'مفيش صفقات وساطة مفتوحة.',jobs:j});
+  // أحمد — المحاسب
+  var c=finCalc(),miss=db.fin.items.filter(function(i){return !num(i.amount)});
+  j=miss.map(function(i){return job('ناقص رقم: '+i.name,'من غيره الحساب مش دقيق','<button class="btn sm gold" onclick="finEdit(\''+i.id+'\')">اكتب الرقم</button>')})
+    .concat([job('المتوقع يتجمع للشقة',money(Math.round(c.proj))+' من '+money(c.goal),'<button class="btn sm ghost" onclick="go(\'fin\')">حساباتي</button>')]);
+  out.push({id:'ahmed',av:'🧮',nm:'أحمد',rl:'المحاسب',c:'#f2b705',n:miss.length+(c.gap>0?1:0),
+    say:(c.gap>0?'الناقص على الشقة '+money(Math.round(c.gap))+'، يعني '+money(c.perMonth)+' زيادة كل شهر. ':'✅ أرقام الشقة ماشية. ')+'صافي الشهر '+(c.net>=0?'فايض ':'عجز ')+money(Math.abs(c.net))+'.'+(miss.length?' في '+miss.length+' بند من غير رقم.':''),jobs:j});
+  return {list:out,fu:fu,late:late,c:c,stuck:stuck,need:need,dl:dl,waitOld:waitOld};
+}
+function vOffice(){
+  var S=staff(),now=new Date();
+  // المدير: أهم 3 حاجات
+  var top=[];
+  if(S.late.length)top.push('خلّص الـ'+S.late.length+' متابعة المتأخرين الأول (عند نور).');
+  if(S.need&&S.dl)top.push('العمرة: محتاج '+S.need+' عميل في '+S.dl+' يوم. كلّم المهتمين النهارده (عند مريم).');
+  if(S.stuck.length)top.push('كلّم '+S.stuck[0].name+'، عميل مهتم واقف من '+dSince(S.stuck[0].updated)+' يوم (عند سارة).');
+  if(S.waitOld.length)top.push('ابعت تاني للناس اللي ماردوش من أكتر من يوم ('+S.waitOld.length+').');
+  if(S.c.gap>0)top.push('كل عميل عمرة = '+money(num(db.fin.umrahPer))+' بتقرّبك من الشقة.');
+  if(!top.length)top.push('مفيش حاجة مستعجلة. هات أرقام جديدة وزوّد التواصل.');
+  var h='<div class="brief"><div class="who"><div class="av" style="--c:#f2b705">👔</div><div><div style="font-weight:800;font-size:16px">حسن — المدير</div>'+
+    '<div style="font-size:12px;opacity:.8">اجتماع الصبح · '+now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+
+    '<ol>'+top.slice(0,3).map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol></div>';
+  h+='<div class="floor">'+S.list.map(function(e){
+    var lamp=e.n>=3?'r':e.n>0?'y':'g',open=officeOpen[e.id]!==false;
+    return '<div class="desk" style="--c:'+e.c+'"><div class="hd" onclick="officeOpen[\''+e.id+'\']='+(!open)+';render()"><div class="av">'+e.av+'</div><div><div class="nm">'+e.nm+' '+(e.n?'<span class="cntb">'+e.n+'</span>':'')+'</div><div class="rl">'+e.rl+'</div></div><span class="lamp '+lamp+'"></span></div>'+
+      '<div class="say">'+esc(e.say)+'</div>'+(open&&e.jobs.length?'<div style="margin-top:6px">'+e.jobs.join('')+'</div>':'')+'</div>'}).join('')+'</div>';
+  h+='<div class="hint" style="margin-top:12px">🟢 مفيش شغل متأخر · 🟡 في شغل · 🔴 محتاج تدخل. الموظفين بيقروا بيانات الـCRM لحظيًا، وكل زرار بينفذ على طول.</div>';
+  return h;
+}
 
 /* ================== ⏰ المتابعة ================== */
 function vFollow(){
