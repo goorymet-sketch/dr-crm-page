@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Digital Reach CRM — مبيعات · وساطة · ميزانية</title>
+<title>Digital Reach CRM — الخريطة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +73,58 @@ h2{font-size:17px;margin:18px 0 8px;color:var(--navy)}
 #loginErr{color:var(--red);font-size:13px;min-height:18px}
 .hidden{display:none!important}
 @media(max-width:600px){header h1{font-size:16px}.card .acts{width:100%}}
+
+/* ===== خريطة وإنفوجراف ===== */
+.goalbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--navy),#1e3a6b);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.goalbox .gt{flex:1;min-width:200px}
+.goalbox .gt b{color:var(--gold)}
+.goalbox .big{font-size:20px;font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#ffffff1f;border-radius:20px;padding:3px 11px;font-size:13px}
+.mm{display:flex;flex-direction:column;align-items:center;margin-bottom:16px}
+.mm .core{background:var(--gold);color:var(--navy);border-radius:18px;padding:10px 26px;text-align:center;font-weight:800;font-size:17px;box-shadow:0 4px 14px #f2b70555}
+.mm .core small{display:block;font-weight:600;font-size:12px}
+.mm .stem{width:3px;height:20px;background:var(--gold)}
+.mm .branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 12px;width:100%;border-top:3px solid var(--gold);padding-top:20px}
+.node{position:relative;background:#fff;border-radius:16px;padding:12px 10px;cursor:pointer;border-top:5px solid var(--c,var(--teal));text-align:center;box-shadow:0 2px 8px #0b1f3a14;transition:transform .15s}
+.node:active,.node:hover{transform:translateY(-2px)}
+.node::before{content:'';position:absolute;top:-25px;left:50%;width:3px;height:20px;background:var(--gold)}
+.node .ic{font-size:24px}
+.node .nm{font-weight:800;color:var(--navy);font-size:15px}
+.node .bg{font-size:24px;font-weight:800;color:var(--c,var(--teal))}
+.node .sb{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.fun .fr{display:flex;align-items:center;gap:8px;margin:7px 0;cursor:pointer}
+.fun .fl{width:92px;font-size:13px;font-weight:700;color:var(--navy);flex:0 0 auto}
+.fun .fb{flex:1;background:#f1f5f9;border-radius:10px;height:26px;overflow:hidden}
+.fun .fb i{display:flex;align-items:center;justify-content:flex-start;height:100%;border-radius:10px;color:#fff;font-style:normal;font-weight:800;font-size:13px;padding:0 9px;min-width:30px}
+.fun .fr.on .fl{color:var(--teal)}
+.tl{position:relative;padding-right:26px}
+.tl::before{content:'';position:absolute;right:9px;top:4px;bottom:4px;width:3px;background:var(--line);border-radius:3px}
+.ti{position:relative;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+.ti::before{content:'';position:absolute;right:-24px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--dot,var(--teal));border:3px solid #fff;box-shadow:0 0 0 2px var(--dot,var(--teal))}
+.ti .t{font-weight:800;font-size:14px}
+.ti .s{font-size:13px;color:var(--muted);margin-top:2px}
+.ti .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rm .ti .num{position:absolute;right:-31px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2;border:3px solid var(--bg)}
+.rm .ti.done .num{background:var(--green)}
+.rm .ti.done .t{text-decoration:line-through;color:var(--muted)}
+.rm .ti::before{display:none}
+.bubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.bub{background:#fff;border-radius:16px;padding:12px;text-align:center;cursor:pointer;box-shadow:0 2px 8px #0b1f3a14}
+.bub .nm{font-weight:800;color:var(--navy);font-size:14px;margin-top:4px}
+.bub .sb{font-size:12px;color:var(--muted)}
+.mbar{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.mbar .ml{width:110px;font-weight:700;flex:0 0 auto}
+.mbar .mb{flex:1;display:flex;flex-direction:column;gap:3px}
+.mbar .mb i{display:block;height:10px;border-radius:6px}
+.stsel{width:auto;padding:5px 10px;font-size:13px;font-weight:700;border-radius:20px;background:#e0f2fe;color:#075985;border:0}
+.stsel.won{background:#dcfce7;color:#166534}.stsel.lost{background:#fee2e2;color:#991b1b}
+.card .info.click{cursor:pointer}
+details.more{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:6px 10px}
+details.more summary{cursor:pointer;font-weight:700;color:var(--teal);font-size:14px}
+.back{margin-bottom:10px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
 </style>
 </head>
 <body>
@@ -129,20 +181,20 @@ var SCHEMA={
     {k:'name',l:'اسم الشركة',req:1},
     {k:'contact',l:'اسم المسؤول'},
     {k:'phone',l:'رقم الواتساب',t:'tel'},
-    {k:'industry',l:'المجال (سياحة، عمرة، عقارات...)'},
-    {k:'deal',l:'الاتفاق (عمولة / نسبة / مبلغ ثابت)'},
-    {k:'goal',l:'الهدف (مثلاً: 20 معتمر في رجب)'},
+    {adv:1,k:'industry',l:'المجال (سياحة، عمرة، عقارات...)'},
+    {adv:1,k:'deal',l:'الاتفاق (عمولة / نسبة / مبلغ ثابت)'},
+    {adv:1,k:'goal',l:'الهدف (مثلاً: 20 معتمر في رجب)'},
     {k:'followUp',l:'موعد المتابعة الجاية',t:'datetime-local'},
     {k:'note',l:'ملاحظات',t:'textarea'}]},
   sales:{title:'المبيعات',name:'عميل',fields:[
-    {k:'companyId',l:'تابع لشركة',t:'company'},
+    {adv:1,k:'companyId',l:'تابع لشركة',t:'company'},
     {k:'name',l:'اسم العميل',req:1},
-    {k:'company',l:'شركة / جهة العميل'},
+    {adv:1,k:'company',l:'شركة / جهة العميل'},
     {k:'phone',l:'رقم الواتساب',t:'tel'},
     {k:'stage',l:'المرحلة',t:'select',o:STAGES_SALES},
-    {k:'value',l:'قيمة الصفقة',t:'number'},
-    {k:'prob',l:'احتمال القفل % (تقدير)',t:'number'},
-    {k:'source',l:'المصدر (إعلان، ترشيح، واتساب، ملف...)'},
+    {adv:1,k:'value',l:'قيمة الصفقة',t:'number'},
+    {adv:1,k:'prob',l:'احتمال القفل % (تقدير)',t:'number'},
+    {adv:1,k:'source',l:'المصدر (إعلان، ترشيح، واتساب، ملف...)'},
     {k:'followUp',l:'موعد المتابعة الجاية',t:'datetime-local'},
     {k:'note',l:'ملاحظات',t:'textarea'}]},
   broker:{title:'الوساطة',name:'جهة / صفقة',fields:[
@@ -177,7 +229,7 @@ var SCHEMA={
 function emptyDb(){return {companies:[],sales:[],broker:[],money:[],tasks:[],waiting:[],log:[],seeds:{},settings:{waMsg:'أهلاً {name}، معاك محمد طارق من Digital Reach.'}}}
 var db=emptyDb();
 try{var s=localStorage.getItem(KEY); if(s){db=Object.assign(emptyDb(),JSON.parse(s));}}catch(e){}
-var tab='today', q='', fStage='', curCo='';
+var tab='map', q='', fStage='', curCo='';
 var fb=null, cloudDoc=null, online=false, unsub=null, saveTimer=null;
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -322,27 +374,7 @@ function openDeals(){
   db.broker.forEach(function(x){if(LOST.indexOf(x.stage)<0&&x.stage!=='عمولة محصلة'&&num(x.commission))a.push({sec:'broker',x:x,val:num(x.commission),p:num(x.prob)||10,tag:'وساطة'})});
   a.forEach(function(d){d.w=d.val*d.p/100});a.sort(function(b,c){return c.w-b.w});return a;
 }
-function vGoal(){
-  var got=incomeTotal(),left=Math.max(0,GOAL.amount-got),now=new Date(),end=new Date(GOAL.end+'T23:59:59');
-  var days=Math.max(1,Math.ceil((end-now)/86400000)),pct=Math.min(100,Math.round(got*100/GOAL.amount));
-  var deals=openDeals(),full=deals.reduce(function(a,d){return a+d.val},0),wt=deals.reduce(function(a,d){return a+d.w},0);
-  var h='<div class="box"><div style="font-size:20px;font-weight:800;color:var(--navy)">🎯 الهدف: '+money(GOAL.amount)+' جنيه قبل 16/2/2027</div>'+
-    '<div class="bar" style="height:14px;margin:10px 0"><i style="width:'+pct+'%"></i></div>'+
-    '<div style="font-size:14px">اتحصّل: <b class="in">'+money(got)+'</b> ('+pct+'%) · فاضل: <b class="out">'+money(left)+'</b> · فاضل <b>'+days+'</b> يوم · محتاج <b>'+money(Math.ceil(left/days))+'</b> في اليوم</div>'+
-    '<div style="font-size:12px;color:var(--muted);margin-top:4px">اللي اتحصّل = كل "دخل" في الميزانية من 24/11/2026. سجّل كل عمولة تقبضها هناك.</div></div>';
-  h+='<div class="stats">'+st(money(full),'قيمة الفرص المفتوحة','navy')+st(money(Math.round(wt)),'المتوقع بعد الاحتمال','gold')+st(money(Math.max(0,left-wt)),'الفجوة (محتاج فرص جديدة)','warn')+st(overdueCount(),'متابعات النهارده والمتأخرة','warn')+'</div>';
-  h+='<h2>أقرب الفرص للفلوس</h2>'+(deals.length?'<div class="list">'+deals.slice(0,15).map(function(d){var x=d.x;
-    return '<div class="card"><div class="info"><div class="t"><span class="badge k">'+esc(d.tag)+'</span>'+esc(x.name)+'</div>'+
-      '<div class="s">'+esc(x.stage||'')+' · القيمة '+money(d.val)+' · احتمال '+d.p+'% · متوقع '+money(Math.round(d.w))+(x.followUp?' · متابعة: '+esc(x.followUp.replace('T',' ')):'')+'</div>'+
-      '<div class="s">'+esc((x.note||'').slice(0,160))+'</div></div>'+
-      '<div class="acts">'+(x.phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(x.phone,x.contact||x.name))+'">واتساب</a>':'')+
-      '<button class="btn sm ghost" onclick="openForm(\''+d.sec+'\',\''+x.id+'\')">تعديل</button></div></div>'}).join('')+'</div>':'<div class="empty">ضيف قيمة واحتمال لكل فرصة علشان تظهر هنا.</div>');
-  h+='<h2>📝 سجل اللي اتنفذ</h2><div class="row"><input id="logTxt" placeholder="اكتب اللي عملته (مثلا: كلمت أ سامر واتفقنا على...)" style="flex:1;min-width:200px"><button class="btn teal" onclick="addLog()">سجّل</button></div>';
-  var lg=(db.log||[]).slice(0,60);
-  h+=lg.length?'<div class="list">'+lg.map(function(l){var d=new Date(l.t);return '<div class="card"><div class="info"><div class="s">'+d.toLocaleDateString('ar-EG')+' '+pad(d.getHours())+':'+pad(d.getMinutes())+(l.sec?' · '+esc(l.sec):'')+'</div><div class="t" style="font-weight:600">'+esc(l.text)+'</div></div></div>'}).join('')+'</div>':'<div class="empty">لسه مفيش سجل.</div>';
-  h+='<div class="box"><b>📥 دمج ملف شغل</b><div style="font-size:13px;color:var(--muted)">ملف JSON من Claude فيه جهات ومتابعات ومواعيد. بيتضاف على الموجود ومش بيمسح حاجة.</div><div class="row" style="margin-top:8px"><label class="btn gold">اختار الملف<input type="file" accept=".json" class="hidden" onchange="loadSeedFile(this)"></label></div></div>';
-  return h;
-}
+
 function addLog(){var t=document.getElementById('logTxt').value.trim();if(!t)return;logIt(t,'يدوي');save();render()}
 
 function loadSeedFile(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{loadSeed(JSON.parse(r.result))}catch(e){alert('الملف مش صالح')}};r.readAsText(f)}
@@ -360,52 +392,11 @@ function loadSeed(S){
 }
 
 
-/* ================== النهارده ================== */
-var WEEK_SEED=null;
+/* ================== مستني رد ================== */
 function ago(t){var d=new Date(t);if(isNaN(d))return '';var m=Math.round((Date.now()-d)/60000);
   if(m<60)return 'من '+Math.max(m,1)+' دقيقة';var h=Math.round(m/60);if(h<24)return 'من '+h+' ساعة';return 'من '+Math.round(h/24)+' يوم'}
 function umrahWon(){var ids=db.companies.filter(function(c){return /نسمات|عمر/.test(c.name||'')}).map(function(c){return c.id});
   return db.sales.filter(function(x){return x.stage==='تم البيع'&&(ids.indexOf(x.companyId)>=0||/عمر|عمرة|نسمات/.test((x.company||'')+(x.source||'')))}).length}
-function vToday(){
-  if(!db.waiting)db.waiting=[];
-  var now=new Date(),t1=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
-  var got=incomeTotal(),mn=monthNet(),deals=openDeals(),wt=deals.reduce(function(a,d){return a+d.w},0);
-  var wait=db.waiting.filter(function(w){return w.status==='مستني'}).sort(function(a,b){return new Date(a.sentAt)-new Date(b.sentAt)});
-  var fu=followUps().filter(function(f){return new Date(f.x.followUp)<t1});
-  var open=db.sales.filter(function(x){return WON.indexOf(x.stage)<0&&LOST.indexOf(x.stage)<0}).map(function(x){return {sec:'sales',x:x,tag:'مبيعات'}})
-    .concat(db.broker.filter(function(x){return LOST.indexOf(x.stage)<0&&x.stage!=='عمولة محصلة'}).map(function(x){return {sec:'broker',x:x,tag:'وساطة'}}))
-    .sort(function(a,b){return (b.x.updated||0)-(a.x.updated||0)});
-  var h='<div class="box" style="background:var(--navy);color:#fff"><div style="font-size:18px;font-weight:800">📍 '+now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div>'+
-    '<div style="font-size:14px;margin-top:4px">🕋 عملاء رحلة 23 ديسمبر: <b style="color:var(--gold)">'+umrahWon()+' من 5</b> · 🎯 اتحصّل: <b style="color:var(--gold)">'+money(got)+'</b> من '+money(GOAL.amount)+'</div></div>';
-  h+='<div class="stats">'+st(wait.length,'⏳ مستني رد','gold')+st(fu.length,'✅ مهام النهارده والمتأخرة','warn')+st(open.length,'🔥 فرص مفتوحة','navy')+st(money(Math.round(wt)),'💰 فلوس متوقعة','')+'</div>';
-  // مستني رد
-  h+='<h2>⏳ مستني رد ('+wait.length+')</h2><div class="row"><button class="btn gold sm" onclick="editWait(\'\')">+ بعتّ لحد</button>'+
-    '<label class="btn teal sm">⬇ استيراد ملف شغل<input type="file" accept=".json" class="hidden" onchange="loadSeedFile(this)"></label>'+'</div>';
-  h+=wait.length?'<div class="list">'+wait.map(function(w){
-    return '<div class="card"><div class="info"><div class="t"><span class="badge k">'+esc(w.channel||'')+'</span>'+esc(w.who)+'</div>'+
-      '<div class="s">'+esc(w.what||'')+' · <span class="due '+(Date.now()-new Date(w.sentAt)>86400000?'late':'today')+'">'+ago(w.sentAt)+'</span></div></div>'+
-      '<div class="acts">'+(w.phone?'<a class="btn sm wa" target="_blank" href="https://wa.me/'+waNumber(w.phone)+'">واتساب</a>':'')+
-      '<button class="btn sm teal" onclick="waitDone(\''+w.id+'\',\'رد\')">ردّ ✓</button>'+
-      '<button class="btn sm ghost" onclick="waitDone(\''+w.id+'\',\'مفيش رد\')">مفيش رد</button>'+
-      '<button class="btn sm ghost" onclick="editWait(\''+w.id+'\')">تعديل</button></div></div>'}).join('')+'</div>'
-    :'<div class="empty">مفيش حد مستني رده. كل ما تبعت لحد دوس "+ بعتّ لحد".</div>';
-  // مهام
-  h+='<h2>✅ مهام النهارده ('+fu.length+')</h2>'+(fu.length?'<div class="list">'+fu.slice(0,8).map(fuCard).join('')+'</div>':'<div class="empty">مفيش مهام النهارده 👌</div>')+
-    '<div class="row" style="margin-top:8px"><button class="btn teal sm" onclick="openForm(\'tasks\')">+ مهمة</button></div>';
-  // فرص
-  h+='<h2>🔥 الفرص المفتوحة ('+open.length+')</h2>'+(open.length?'<div class="list">'+open.slice(0,10).map(function(o){var x=o.x;
-    return '<div class="card"><div class="info"><div class="t"><span class="badge k">'+o.tag+'</span>'+esc(x.name)+' <span class="badge">'+esc(x.stage||'')+'</span></div>'+
-      '<div class="s">'+esc((x.note||'').slice(0,140))+'</div></div><div class="acts"><button class="btn sm ghost" onclick="openForm(\''+o.sec+'\',\''+x.id+'\')">تعديل</button></div></div>'}).join('')+'</div>'+
-      (open.length>10?'<div class="s" style="margin-top:6px">ظاهر 10 من '+open.length+' — الباقي في المبيعات والوساطة</div>':''):'<div class="empty">مفيش فرص مفتوحة.</div>');
-  // فلوس
-  h+='<h2>💰 الفلوس</h2><div class="stats">'+st('<span class="in">'+money(got)+'</span>','اتحصّل من 24/11','')+st(money(mn.i-mn.o),'صافي الشهر ده','navy')+
-    st(money(Math.round(wt)),'متوقع من الفرص','gold')+st(money(Math.max(0,GOAL.amount-got)),'فاضل للهدف','warn')+'</div>';
-  // سجل سريع
-  h+='<h2>📝 سجّل اللي عملته</h2><div class="row"><input id="logTxt" placeholder="مثلا: كلمت أم عمر واتفقنا على..." style="flex:1;min-width:200px"><button class="btn teal" onclick="addLog()">سجّل</button></div>';
-  var lg=(db.log||[]).slice(0,5);
-  if(lg.length)h+='<div class="list">'+lg.map(function(l){var d=new Date(l.t);return '<div class="card"><div class="info"><div class="s">'+d.toLocaleDateString('ar-EG')+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'</div><div class="t" style="font-weight:600">'+esc(l.text)+'</div></div></div>'}).join('')+'</div>';
-  return h;
-}
 function editWait(id){var w=id?db.waiting.find(function(x){return x.id===id}):{channel:'واتساب',sentAt:toLocalDT(new Date())};
   document.getElementById('mbody').innerHTML='<h3 style="margin:0;color:var(--navy)">'+(id?'تعديل':'بعتّ لحد ومستني رده')+'</h3>'+
     '<label>مين؟ *</label><input id="w_who" value="'+esc(w.who||'')+'">'+
@@ -426,70 +417,131 @@ function waitDone(id,st){var w=db.waiting.find(function(x){return x.id===id});if
   logIt(w.who+': '+(st==='رد'?'ردّ'+(note?' — '+note:''):'مفيش رد'),'مستني رد');save();render();
   if(st==='رد'&&confirm('تحب تضيف مهمة متابعة ليه؟')){openForm('tasks');setTimeout(function(){var t=document.getElementById('f_title');if(t)t.value='متابعة مع '+w.who;var p=document.getElementById('f_phone');if(p)p.value=w.phone||''},50)}}
 
+/* ================== رسومات الإنفوجراف ================== */
+var COLORS=['#0ea5e9','#14b8a6','#8b5cf6','#f2b705','#16a34a','#ef4444','#64748b'];
+function ring(p,sz,col,inner,sub){p=Math.max(0,Math.min(100,p||0));var r=sz/2-8,c=2*Math.PI*r,cx=sz/2;
+  return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'" style="flex:0 0 auto"><circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="#ffffff33" stroke-width="10"/>'+
+  '<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="#e2e8f0" stroke-opacity=".35" stroke-width="10"/>'+
+  '<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-p/100)).toFixed(1)+'" transform="rotate(-90 '+cx+' '+cx+')"/>'+
+  '<text x="50%" y="'+(sub?'45%':'50%')+'" dominant-baseline="middle" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="'+Math.round(sz/5)+'" fill="currentColor">'+inner+'</text>'+
+  (sub?'<text x="50%" y="66%" dominant-baseline="middle" text-anchor="middle" font-family="Cairo" font-size="'+Math.round(sz/10)+'" fill="currentColor" opacity=".7">'+sub+'</text>':'')+'</svg>'}
+function funnel(arr,stages,clickFn,cur){
+  var cnt=stages.map(function(s){return arr.filter(function(x){return x.stage===s}).length}),mx=Math.max.apply(null,cnt.concat([1]));
+  return '<div class="fun">'+stages.map(function(s,i){var w=Math.max(8,Math.round(cnt[i]*100/mx));
+    return '<div class="fr'+(cur===s?' on':'')+'" onclick="'+clickFn+'(\''+esc(s)+'\')"><div class="fl">'+esc(s)+'</div><div class="fb"><i style="width:'+w+'%;background:'+COLORS[i%COLORS.length]+'">'+cnt[i]+'</i></div></div>'}).join('')+'</div>'}
+function node(ic,nm,big,sb,col,goTo){return '<div class="node" style="--c:'+col+'" onclick="go(\''+goTo+'\')"><div class="ic">'+ic+'</div><div class="nm">'+nm+'</div><div class="bg">'+big+'</div><div class="sb">'+sb+'</div></div>'}
+function goStage(sec,s){tab=sec;q='';fStage=(fStage===s&&tab===sec)?'':s;curCo='';render();window.scrollTo(0,0)}
+function goSales(s){goStage('sales',s)}
+function goBroker(s){goStage('broker',s)}
+function coStage(s){fStage=fStage===s?'':s;render()}
+function secStage(s){fStage=fStage===s?'':s;render()}
+
+/* ================== 🗺 الخريطة (الرئيسية) ================== */
+function vMap(){
+  if(!db.waiting)db.waiting=[];
+  var now=new Date(),t1=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  var got=incomeTotal(),left=Math.max(0,GOAL.amount-got),end=new Date(GOAL.end+'T23:59:59');
+  var days=Math.max(1,Math.ceil((end-now)/86400000)),pct=Math.min(100,Math.round(got*100/GOAL.amount));
+  var deals=openDeals(),wt=deals.reduce(function(a,d){return a+d.w},0);
+  var fu=followUps().filter(function(f){return new Date(f.x.followUp)<t1});
+  var wait=db.waiting.filter(function(w){return w.status==='مستني'});
+  var sOpen=db.sales.filter(function(x){return WON.indexOf(x.stage)<0&&LOST.indexOf(x.stage)<0}).length;
+  var sWon=db.sales.filter(function(x){return x.stage==='تم البيع'}).length;
+  var bAct=db.broker.filter(function(x){return LOST.indexOf(x.stage)<0&&x.stage!=='عمولة محصلة'});
+  var com=bAct.reduce(function(a,x){return a+num(x.commission)},0),mn=monthNet();
+  // الهدف
+  var h='<div class="goalbox">'+ring(pct,118,'#f2b705',pct+'%','من الهدف')+
+    '<div class="gt"><div class="big">🎯 '+money(GOAL.amount)+' جنيه قبل 16/2/2027</div>'+
+    '<div style="margin-top:4px">اتحصّل <b>'+money(got)+'</b> · فاضل <b>'+money(left)+'</b></div>'+
+    '<div class="chips"><span class="chip">⏳ '+days+' يوم</span><span class="chip">📆 محتاج '+money(Math.ceil(left/days))+' / يوم</span>'+
+    '<span class="chip">💰 متوقع '+money(Math.round(wt))+'</span><span class="chip">🕋 رحلة 23 ديسمبر: '+umrahWon()+' من 5</span></div></div></div>';
+  // الخريطة الذهنية
+  h+='<div class="mm"><div class="core">Digital Reach<small>'+now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</small></div><div class="stem"></div><div class="branches">'+
+    node('⏰','المتابعة',fu.length,'النهارده والمتأخر · '+wait.length+' مستني رد',fu.length?'#ef4444':'#14b8a6','follow')+
+    node('🤝','المبيعات',sOpen,'فرصة مفتوحة · '+sWon+' تم البيع','#0ea5e9','sales')+
+    node('🏨','الوساطة',bAct.length,'جهة نشطة · عمولة '+money(com),'#8b5cf6','broker')+
+    node('🏢','الشركات',db.companies.length,'شركة بخططها وعملائها','#0b1f3a','companies')+
+    node('💰','الفلوس',money(mn.i-mn.o),'صافي الشهر ده','#16a34a','money')+
+    '</div></div>';
+  // مراحل
+  h+='<div class="grid2"><div class="box"><b>🤝 رحلة العميل في المبيعات</b><div class="hint">دوس على أي مرحلة تفتح عملاءها</div>'+funnel(db.sales,STAGES_SALES,'goSales')+'</div>'+
+     '<div class="box"><b>🏨 مراحل الوساطة</b><div class="hint">دوس على أي مرحلة تفتح جهاتها</div>'+funnel(db.broker,STAGES_BROKER,'goBroker')+'</div></div>';
+  // النهارده
+  h+='<h2>⏰ النهارده والمتأخر ('+fu.length+')</h2>'+(fu.length?'<div class="tl">'+fu.slice(0,6).map(tlItem).join('')+'</div>'+(fu.length>6?'<button class="btn ghost sm" onclick="go(\'follow\')">عرض الكل ('+fu.length+') ←</button>':''):'<div class="empty">مفيش متابعات النهارده 👌</div>');
+  // الشركات
+  if(db.companies.length){h+='<h2>🏢 الشركات</h2><div class="bubs">'+db.companies.slice().sort(function(a,b){return (b.updated||0)-(a.updated||0)}).slice(0,8).map(bubble).join('')+'</div>'}
+  // أقرب فلوس
+  if(deals.length){h+='<h2>💵 أقرب الفرص للفلوس</h2><div class="box">'+moneyBars(deals.slice(0,6).map(function(d){return {l:d.x.name,a:d.val,b:d.w,sec:d.sec,id:d.x.id}}),'القيمة','المتوقع')+'</div>'}
+  // سجل
+  h+='<h2>📝 سجّل اللي عملته</h2><div class="row"><input id="logTxt" placeholder="مثلا: كلمت أم عمر واتفقنا على..." style="flex:1;min-width:200px"><button class="btn teal" onclick="addLog()">سجّل</button></div>';
+  var lg=(db.log||[]).slice(0,4);
+  if(lg.length)h+='<div class="tl">'+lg.map(function(l){var d=new Date(l.t);return '<div class="ti" style="--dot:#94a3b8"><div class="s">'+d.toLocaleDateString('ar-EG')+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'</div><div class="t" style="font-weight:600">'+esc(l.text)+'</div></div>'}).join('')+'</div>';
+  return h;
+}
+function moneyBars(rows,la,lb){var mx=Math.max.apply(null,rows.map(function(r){return Math.max(r.a,r.b)}).concat([1]));
+  return rows.map(function(r){return '<div class="mbar"'+(r.sec?' style="cursor:pointer" onclick="openForm(\''+r.sec+'\',\''+r.id+'\')"':'')+'><div class="ml">'+esc(String(r.l).slice(0,22))+'</div><div class="mb">'+
+    '<i style="width:'+Math.max(2,r.a*100/mx)+'%;background:#0ea5e9" title="'+la+'"></i><i style="width:'+Math.max(2,r.b*100/mx)+'%;background:#f2b705" title="'+lb+'"></i></div><div style="width:80px;text-align:left;font-weight:700">'+money(Math.round(r.a))+'</div></div>'}).join('')+
+    '<div class="hint"><span style="color:#0ea5e9">■</span> '+la+' &nbsp; <span style="color:#f2b705">■</span> '+lb+'</div>'}
+function bubble(c){var s=coStats(c);
+  return '<div class="bub" onclick="openCo(\''+c.id+'\')" style="color:var(--navy)">'+ring(s.pct,84,'#14b8a6',s.pct+'%','الخطة')+
+    '<div class="nm">'+esc(c.name)+'</div><div class="sb">👥 '+s.leads.length+' · ✅ '+s.won.length+(s.inc?' · 💰 '+money(s.inc):'')+'</div></div>'}
+
+/* ================== عنصر في الخط الزمني ================== */
+function tlItem(f){
+  var x=f.x,di=dueInfo(x.followUp),name=f.sec==='broker'?(x.contact||x.name):(x.name||'');
+  var coId=f.sec==='plan'?x.id.split('|')[0]:f.sec==='companies'?x.id:'';
+  var col=di?({late:'#ef4444',today:'#f2b705',next:'#14b8a6'})[di.c]:'#14b8a6';
+  return '<div class="ti" style="--dot:'+col+'"><div class="t"><span class="badge k">'+esc(f.tag)+'</span>'+esc(f.title)+'</div>'+
+    '<div class="s">'+(di?'<span class="due '+di.c+'">'+di.l+'</span> ':'')+(x.stage?esc(x.stage)+' · ':'')+esc((x.note||'').slice(0,120))+'</div>'+
+    '<div class="acts">'+(x.phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(x.phone,name))+'">واتساب</a>':'')+
+    '<button class="btn sm teal" onclick="doneFu(\''+f.sec+'\',\''+x.id+'\')">تم ✓</button>'+
+    '<button class="btn sm ghost" onclick="snooze(\''+f.sec+'\',\''+x.id+'\')">بكرة</button>'+
+    (coId?'<button class="btn sm ghost" onclick="openCo(\''+coId+'\')">فتح الشركة</button>':'<button class="btn sm ghost" onclick="openForm(\''+f.sec+'\',\''+x.id+'\')">تعديل</button>')+'</div></div>';
+}
+
 /* ================== العرض ================== */
-var TABS=[['today','📍 النهارده'],['goal','🎯 الهدف'],['dash','الرئيسية'],['follow','المتابعة'],['companies','الشركات'],['sales','المبيعات'],['broker','الوساطة'],['money','الميزانية'],['settings','إعدادات']];
+var TABS=[['map','🗺 الخريطة'],['follow','⏰ المتابعة'],['companies','🏢 الشركات'],['money','💰 الفلوس'],['settings','⚙ إعدادات']];
 function render(){
-  var c=overdueCount(),act=tab==='company'?'companies':tab;
+  var c=overdueCount(),act=tab==='company'?'companies':(tab==='sales'||tab==='broker')?'map':tab;
   document.getElementById('nav').innerHTML=TABS.map(function(t){
     return '<button class="'+(act===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='follow'&&c?'<span class="cnt">'+c+'</span>':'')+'</button>'}).join('');
   if(tab==='company'&&!co(curCo))tab='companies';
-  document.getElementById('view').innerHTML=({today:vToday,goal:vGoal,dash:vDash,follow:vFollow,companies:vCompanies,company:vCompany,sales:vSec,broker:vSec,money:vMoney,settings:vSettings})[tab]();
+  var fn=({map:vMap,follow:vFollow,companies:vCompanies,company:vCompany,sales:vSec,broker:vSec,money:vMoney,settings:vSettings})[tab]||vMap;
+  document.getElementById('view').innerHTML=fn();
 }
 function go(t){tab=t;q='';fStage='';if(t!=='company')curCo='';render();window.scrollTo(0,0)}
-function openCo(id){curCo=id;tab='company';render();window.scrollTo(0,0)}
+function openCo(id){curCo=id;tab='company';q='';fStage='';render();window.scrollTo(0,0)}
 
 function monthNet(){
   var n=new Date(),key=n.getFullYear()+'-'+pad(n.getMonth()+1),i=0,o=0;
   db.money.forEach(function(m){if((m.date||'').indexOf(key)===0){if(m.type==='مصروف')o+=num(m.amount);else i+=num(m.amount)}});
   return {i:i,o:o};
 }
-function vDash(){
-  var fu=followUps(),od=overdueCount();
-  var pipe=db.sales.filter(function(x){return WON.indexOf(x.stage)<0&&LOST.indexOf(x.stage)<0}).reduce(function(a,x){return a+num(x.value)},0);
-  var won=db.sales.filter(function(x){return x.stage==='تم البيع'}).reduce(function(a,x){return a+num(x.value)},0);
-  var bAct=db.broker.filter(function(x){return LOST.indexOf(x.stage)<0&&x.stage!=='عمولة محصلة'});
-  var com=bAct.reduce(function(a,x){return a+num(x.commission)},0);
-  var mn=monthNet();
-  var h='<div class="stats">'+
-    st(od,'متابعات النهارده والمتأخرة','warn')+
-    st(db.companies.length,'الشركات','navy')+
-    st(db.sales.length,'عملاء المبيعات','navy')+
-    st(money(pipe),'صفقات مفتوحة (قيمة)','gold')+
-    st(money(won),'مبيعات تمت','')+
-    st(bAct.length,'جهات وساطة نشطة','navy')+
-    st(money(com),'عمولات متوقعة','gold')+
-    st(money(mn.i-mn.o),'صافي الشهر ده','')+
-    '</div>';
-  h+='<h2>أقرب المتابعات</h2>'+(fu.length?'<div class="list">'+fu.slice(0,6).map(fuCard).join('')+'</div>':'<div class="empty">مفيش متابعات. ضيف موعد متابعة لأي عميل أو جهة.</div>');
-  h+='<div class="row" style="margin-top:14px"><button class="btn" onclick="openForm(\'companies\')">+ شركة</button><button class="btn" onclick="openForm(\'sales\')">+ عميل مبيعات</button><button class="btn" onclick="openForm(\'broker\')">+ فندق / شركة سياحة</button><button class="btn" onclick="openForm(\'money\')">+ حركة فلوس</button><button class="btn teal" onclick="openForm(\'tasks\')">+ مهمة متابعة</button></div>';
-  return h;
-}
 function st(v,l,c){return '<div class="stat '+c+'"><b>'+v+'</b><small>'+l+'</small></div>'}
 
-function fuCard(f){
-  var x=f.x,di=dueInfo(x.followUp),name=f.sec==='broker'?(x.contact||x.name):(x.name||'');
-  var det=(f.tag+': '+f.title)+(x.phone?'\nواتساب: '+waLink(x.phone,name):'')+(x.note?'\n'+x.note:'');
-  var coId=f.sec==='plan'?x.id.split('|')[0]:f.sec==='companies'?x.id:'';
-  return '<div class="card"><div class="info"><div class="t"><span class="badge k">'+esc(f.tag)+'</span>'+esc(f.title)+'</div>'+
-    '<div class="s">'+(di?'<span class="due '+di.c+'">'+di.l+'</span> ':'')+(x.stage?esc(x.stage)+' · ':'')+esc(x.note||'')+'</div></div>'+
-    '<div class="acts">'+(x.phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(x.phone,name))+'">واتساب</a>':'')+
-    '<a class="btn sm ghost" target="_blank" href="'+esc(gcalLink('متابعة: '+f.title,det,x.followUp))+'">📅 جوجل كالندر</a>'+
-    '<button class="btn sm ghost" onclick="snooze(\''+f.sec+'\',\''+x.id+'\')">بكرة</button>'+
-    '<button class="btn sm teal" onclick="doneFu(\''+f.sec+'\',\''+x.id+'\')">تم ✓</button>'+
-    (coId?'<button class="btn sm ghost" onclick="openCo(\''+coId+'\')">فتح الشركة</button>':
-     (f.sec!=='tasks'?'<button class="btn sm ghost" onclick="openForm(\''+f.sec+'\',\''+x.id+'\')">تعديل</button>':''))+'</div></div>';
-}
+/* ================== ⏰ المتابعة ================== */
 function vFollow(){
+  if(!db.waiting)db.waiting=[];
   var fu=followUps(),now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),t1=new Date(t0.getTime()+86400000);
   var late=fu.filter(function(f){return new Date(f.x.followUp)<t0});
   var today=fu.filter(function(f){var d=new Date(f.x.followUp);return d>=t0&&d<t1});
   var next=fu.filter(function(f){return new Date(f.x.followUp)>=t1});
-  var h='<div class="box"><b>🔔 التنبيهات على الموبايل</b><div style="color:var(--muted);font-size:13px;margin-top:4px">'+
-    (db.settings.remUrl?'شغالة ✓ — إيميل قبل كل متابعة بـ 15 دقيقة + ملخص 9 الصبح، والمواعيد بتتحط لوحدها في جوجل كالندر بتنبيه.':'لسه مش متفعلة — فعّلها من تاب الإعدادات (رابط Apps Script).')+'</div>'+
-    '<div class="row" style="margin:10px 0 0"><button class="btn teal" onclick="openForm(\'tasks\')">+ مهمة متابعة جديدة</button></div></div>';
-  function grp(t,a){return '<h2>'+t+' ('+a.length+')</h2>'+(a.length?'<div class="list">'+a.map(fuCard).join('')+'</div>':'<div class="empty">لا يوجد</div>')}
-  return h+grp('🔴 متأخر',late)+grp('🟡 النهارده',today)+grp('🔵 جاي',next);
+  var wait=db.waiting.filter(function(w){return w.status==='مستني'}).sort(function(a,b){return new Date(a.sentAt)-new Date(b.sentAt)});
+  var h='<div class="stats">'+st(late.length,'🔴 متأخر','warn')+st(today.length,'🟡 النهارده','gold')+st(next.length,'🔵 جاي','')+st(wait.length,'⏳ مستني رد','navy')+'</div>';
+  h+='<div class="row"><button class="btn teal" onclick="openForm(\'tasks\')">+ مهمة متابعة</button><button class="btn gold" onclick="editWait(\'\')">+ بعتّ لحد ومستني رده</button></div>';
+  h+='<div class="hint" style="margin-bottom:10px">🔔 '+(db.settings.remUrl?'التنبيهات شغالة: إيميل قبل كل متابعة بـ 15 دقيقة + ملخص 9 الصبح.':'التنبيهات لسه مش متفعلة — من ⚙ إعدادات.')+'</div>';
+  function grp(t,a){return '<h2>'+t+' ('+a.length+')</h2>'+(a.length?'<div class="tl">'+a.map(tlItem).join('')+'</div>':'<div class="empty">لا يوجد</div>')}
+  h+=grp('🔴 متأخر',late)+grp('🟡 النهارده',today);
+  h+='<h2>⏳ مستني رد ('+wait.length+')</h2>'+(wait.length?'<div class="tl">'+wait.map(function(w){var old=Date.now()-new Date(w.sentAt)>86400000;
+    return '<div class="ti" style="--dot:'+(old?'#ef4444':'#f2b705')+'"><div class="t"><span class="badge k">'+esc(w.channel||'')+'</span>'+esc(w.who)+'</div>'+
+      '<div class="s">'+esc(w.what||'')+' · <span class="due '+(old?'late':'today')+'">'+ago(w.sentAt)+'</span></div>'+
+      '<div class="acts">'+(w.phone?'<a class="btn sm wa" target="_blank" href="https://wa.me/'+waNumber(w.phone)+'">واتساب</a>':'')+
+      '<button class="btn sm teal" onclick="waitDone(\''+w.id+'\',\'رد\')">ردّ ✓</button><button class="btn sm ghost" onclick="waitDone(\''+w.id+'\',\'مفيش رد\')">مفيش رد</button>'+
+      '<button class="btn sm ghost" onclick="editWait(\''+w.id+'\')">تعديل</button></div></div>'}).join('')+'</div>':'<div class="empty">مفيش حد مستني رده.</div>');
+  h+=grp('🔵 جاي',next);
+  return h;
 }
+
 
 /* ================== الشركات ================== */
 function coStats(c){
@@ -505,43 +557,36 @@ function vCompanies(){
   var arr=db.companies.slice().sort(function(a,b){return (b.updated||0)-(a.updated||0)});
   var h='<div class="row"><button class="btn gold" onclick="openForm(\'companies\')">+ شركة جديدة</button><button class="btn ghost" onclick="openImport(\'\')">⬆ رفع ملف أرقام</button></div>';
   if(!arr.length)return h+'<div class="empty">ضيف أول شركة بتشتغل معاها (مثلاً نسمات الرحمن)، وجواها هتحط الخطة والعملاء والأرقام.</div>';
-  return h+'<div class="list">'+arr.map(function(c){var s=coStats(c);
-    return '<div class="card click" onclick="openCo(\''+c.id+'\')"><div class="info"><div class="t">'+esc(c.name)+(c.industry?' <span class="badge co">'+esc(c.industry)+'</span>':'')+'</div>'+
-      '<div class="s">عملاء: '+s.leads.length+' · تم البيع: '+s.won.length+' · الخطة: '+s.done+'/'+s.plan.length+(c.goal?' · الهدف: '+esc(c.goal):'')+'</div>'+
-      '<div class="bar"><i style="width:'+s.pct+'%"></i></div></div><div class="acts"><button class="btn sm">فتح ←</button></div></div>'}).join('')+'</div>';
+  return h+'<div class="bubs">'+arr.map(bubble).join('')+'</div>';
 }
 function vCompany(){
   var c=co(curCo),s=coStats(c),plan=c.plan||[];
-  var h='<div class="row"><button class="btn ghost sm" onclick="go(\'companies\')">→ كل الشركات</button></div>';
-  h+='<div class="box"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:200px">'+
-    '<div style="font-size:20px;font-weight:800;color:var(--navy)">'+esc(c.name)+(c.industry?' <span class="badge co">'+esc(c.industry)+'</span>':'')+'</div>'+
-    '<div style="color:var(--muted);font-size:13px">'+[c.contact,c.phone,c.deal?'الاتفاق: '+c.deal:'',c.goal?'الهدف: '+c.goal:''].filter(Boolean).map(esc).join(' · ')+'</div>'+
-    (c.note?'<div style="font-size:13px;margin-top:4px">'+esc(c.note)+'</div>':'')+'</div><div class="acts" style="display:flex;gap:6px;flex-wrap:wrap">'+
-    (c.phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(c.phone,c.contact||c.name))+'">واتساب</a>':'')+
-    '<button class="btn sm ghost" onclick="openForm(\'companies\',\''+c.id+'\')">تعديل</button>'+
-    '<button class="btn sm red" onclick="delCo(\''+c.id+'\')">حذف</button></div></div></div>';
-  h+='<div class="stats">'+st(s.leads.length,'العملاء','navy')+st(s.won.length,'تم البيع','')+st(money(s.wonVal),'قيمة المبيعات','gold')+
-    st(s.pct+'%','تنفيذ الخطة','')+st('<span class="in">'+money(s.inc)+'</span>','دخل من الشركة','gold')+st('<span class="out">'+money(s.exp)+'</span>','مصروف عليها','warn')+'</div>';
-  // الخطة
-  h+='<h2>📋 خطة الشغل ('+s.done+'/'+plan.length+')</h2><div class="box">';
-  h+=plan.length?plan.map(function(p,i){var di=p.due?dueInfo(p.due):null;
-    return '<div class="step'+(p.done?' done':'')+'"><input type="checkbox"'+(p.done?' checked':'')+' onchange="togStep(\''+p.id+'\')">'+
-      '<div class="tx"><b>'+(i+1)+'.</b> '+esc(p.text)+(di&&!p.done?' <span class="due '+di.c+'">'+di.l+'</span>':'')+(p.note?'<div style="font-size:12px;color:var(--muted)">'+esc(p.note)+'</div>':'')+'</div>'+
-      '<div style="display:flex;gap:4px">'+(p.due&&!p.done?'<a class="btn sm ghost" target="_blank" href="'+esc(gcalLink(c.name+': '+p.text,'خطة '+c.name,p.due))+'">📅</a>':'')+
-      '<button class="btn sm ghost" onclick="editStep(\''+p.id+'\')">تعديل</button><button class="btn sm red" onclick="delStep(\''+p.id+'\')">×</button></div></div>'}).join('')
-    :'<div style="color:var(--muted);font-size:14px">لسه مفيش خطة. الصق خطوات الخطة (كل خطوة في سطر) أو ضيف خطوة خطوة.</div>';
-  h+='<div class="row" style="margin:12px 0 0"><button class="btn" onclick="editStep(\'\')">+ خطوة</button><button class="btn ghost" onclick="pastePlan()">📝 لصق خطة كاملة</button></div></div>';
+  var h='<div class="row back"><button class="btn ghost sm" onclick="go(\'companies\')">→ كل الشركات</button></div>';
+  h+='<div class="goalbox">'+ring(s.pct,110,'#14b8a6',s.pct+'%','الخطة')+'<div class="gt"><div class="big">'+esc(c.name)+'</div>'+
+    '<div style="font-size:13px;opacity:.85">'+[c.contact,c.industry,c.deal?'الاتفاق: '+c.deal:'',c.goal?'الهدف: '+c.goal:''].filter(Boolean).map(esc).join(' · ')+'</div>'+
+    '<div class="chips"><span class="chip">👥 '+s.leads.length+' عميل</span><span class="chip">✅ '+s.won.length+' تم البيع</span><span class="chip">💵 '+money(s.wonVal)+'</span><span class="chip">💰 دخل '+money(s.inc)+'</span>'+(s.exp?'<span class="chip">مصروف '+money(s.exp)+'</span>':'')+'</div>'+
+    '<div class="row" style="margin:10px 0 0">'+(c.phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(c.phone,c.contact||c.name))+'">واتساب</a>':'')+
+    '<button class="btn sm gold" onclick="openForm(\'companies\',\''+c.id+'\')">تعديل بيانات الشركة</button></div></div></div>';
+  if(c.note)h+='<div class="box" style="font-size:14px">📌 '+esc(c.note)+'</div>';
+  // خريطة الطريق
+  h+='<h2>🛣 خريطة الطريق ('+s.done+'/'+plan.length+')</h2>';
+  h+=plan.length?'<div class="tl rm">'+plan.map(function(p,i){var di=p.due?dueInfo(p.due):null;
+    return '<div class="ti'+(p.done?' done':'')+'"><span class="num">'+(p.done?'✓':(i+1))+'</span>'+
+      '<div class="t" onclick="togStep(\''+p.id+'\')" style="cursor:pointer">'+esc(p.text)+'</div>'+
+      ((di&&!p.done)||p.note?'<div class="s">'+(di&&!p.done?'<span class="due '+di.c+'">'+di.l+'</span> ':'')+esc(p.note||'')+'</div>':'')+
+      '<div class="acts"><button class="btn sm '+(p.done?'ghost':'teal')+'" onclick="togStep(\''+p.id+'\')">'+(p.done?'رجّعها':'تم ✓')+'</button>'+
+      '<button class="btn sm ghost" onclick="editStep(\''+p.id+'\')">تعديل</button></div></div>'}).join('')+'</div>'
+    :'<div class="empty">لسه مفيش خطة. الصق الخطة كلها مرة واحدة (كل خطوة في سطر).</div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn" onclick="editStep(\'\')">+ خطوة</button><button class="btn ghost" onclick="pastePlan()">📝 لصق خطة كاملة</button></div>';
   // العملاء
   var leads=s.leads.slice();
   if(q){var ql=q.toLowerCase();leads=leads.filter(function(x){return JSON.stringify(x).toLowerCase().indexOf(ql)>=0})}
   if(fStage)leads=leads.filter(function(x){return x.stage===fStage});
   leads.sort(function(a,b){return (b.updated||0)-(a.updated||0)});
-  h+='<h2>👥 عملاء '+esc(c.name)+' ('+s.leads.length+')</h2><div class="row">'+
-    '<input placeholder="بحث بالاسم أو الرقم..." value="'+esc(q)+'" oninput="q=this.value;refreshCoLeads()">'+
-    '<select onchange="fStage=this.value;refreshCoLeads()"><option value="">كل المراحل</option>'+STAGES_SALES.map(function(st){return '<option'+(fStage===st?' selected':'')+'>'+esc(st)+'</option>'}).join('')+'</select>'+
-    '<button class="btn gold" onclick="openForm(\'sales\',\'\',\''+c.id+'\')">+ عميل</button><button class="btn teal" onclick="openImport(\''+c.id+'\')">⬆ رفع ملف أرقام</button></div>';
+  h+='<h2>👥 عملاء '+esc(c.name)+'</h2><div class="box">'+funnel(s.leads,STAGES_SALES,'coStage',fStage)+'<div class="hint">دوس على مرحلة تفلتر العملاء — ودوس تاني تلغي الفلتر</div></div>';
+  h+='<div class="row"><input placeholder="بحث بالاسم أو الرقم..." value="'+esc(q)+'" oninput="q=this.value;refreshCoLeads()">'+
+    '<button class="btn gold" onclick="openForm(\'sales\',\'\',\''+c.id+'\')">+ عميل</button><button class="btn teal" onclick="openImport(\''+c.id+'\')">⬆ رفع أرقام</button><button class="btn ghost" onclick="openForm(\'money\',\'\',\''+c.id+'\')">+ فلوس</button></div>';
   h+='<div id="lst">'+listHtml(leads.slice(0,300),'sales')+(leads.length>300?'<div class="empty">ظاهر أول 300 — استخدم البحث</div>':'')+'</div>';
-  h+='<div class="row" style="margin-top:12px"><button class="btn ghost" onclick="openForm(\'money\',\'\',\''+c.id+'\')">+ حركة فلوس للشركة</button></div>';
   return h;
 }
 function refreshCoLeads(){var s=coStats(co(curCo)),leads=s.leads.slice();
@@ -577,7 +622,7 @@ function savePaste(){var c=co(curCo),lines=document.getElementById('pp').value.s
 function delCo(id){var n=db.sales.filter(function(x){return x.companyId===id}).length;
   if(!confirm('تحذف الشركة؟'+(n?' العملاء بتوعها ('+n+') هيفضلوا في المبيعات من غير شركة.':'')))return;
   db.companies=db.companies.filter(function(c){return c.id!==id});db.sales.forEach(function(x){if(x.companyId===id)x.companyId=''});
-  save();go('companies')}
+  save();closeM();go('companies')}
 
 /* ================== المبيعات والوساطة ================== */
 function filtered(sec){var arr=db[sec].slice();
@@ -586,30 +631,32 @@ function filtered(sec){var arr=db[sec].slice();
   arr.sort(function(a,b){return (b.updated||0)-(a.updated||0)});return arr}
 function vSec(){
   var sc=SCHEMA[tab],arr=filtered(tab),stages=tab==='sales'?STAGES_SALES:STAGES_BROKER;
-  var counts=stages.map(function(s){return s+' ('+db[tab].filter(function(x){return x.stage===s}).length+')'});
-  return '<div class="row"><input placeholder="بحث بالاسم أو الرقم أو الشركة..." value="'+esc(q)+'" oninput="q=this.value;renderList()">'+
-    '<select onchange="fStage=this.value;renderList()"><option value="">كل المراحل ('+db[tab].length+')</option>'+stages.map(function(s,i){return '<option value="'+esc(s)+'"'+(fStage===s?' selected':'')+'>'+esc(counts[i])+'</option>'}).join('')+'</select>'+
-    '<button class="btn gold" onclick="openForm(\''+tab+'\')">+ '+sc.name+'</button>'+(tab==='sales'?'<button class="btn teal" onclick="openImport(\'\')">⬆ رفع ملف أرقام</button>':'')+'</div><div id="lst">'+listWrap(arr)+'</div>';
+  var other=tab==='sales'?['broker','🏨 الوساطة']:['sales','🤝 المبيعات'];
+  return '<div class="row back"><button class="btn ghost sm" onclick="go(\'map\')">→ الخريطة</button><button class="btn ghost sm" onclick="go(\''+other[0]+'\')">'+other[1]+'</button></div>'+
+    '<div class="box"><b>'+(tab==='sales'?'🤝 المبيعات':'🏨 الوساطة')+' ('+db[tab].length+')</b>'+funnel(db[tab],stages,'secStage',fStage)+'<div class="hint">دوس على مرحلة تفلتر — ودوس تاني تلغي الفلتر</div></div>'+
+    '<div class="row"><input placeholder="بحث بالاسم أو الرقم أو الشركة..." value="'+esc(q)+'" oninput="q=this.value;renderList()">'+
+    '<button class="btn gold" onclick="openForm(\''+tab+'\')">+ '+sc.name+'</button>'+(tab==='sales'?'<button class="btn teal" onclick="openImport(\'\')">⬆ رفع أرقام</button>':'')+'</div><div id="lst">'+listWrap(arr)+'</div>';
 }
 function listWrap(arr){return listHtml(arr.slice(0,300),tab)+(arr.length>300?'<div class="empty">ظاهر أول 300 من '+arr.length+' — استخدم البحث</div>':'')}
 function renderList(){document.getElementById('lst').innerHTML=listWrap(filtered(tab))}
 function listHtml(arr,sec){
-  if(!arr.length)return '<div class="empty">لسه مفيش حاجة هنا. دوس "+" أو ارفع ملف أرقام.</div>';
+  if(!arr.length)return '<div class="empty">مفيش حاجة هنا. دوس "+" أو ارفع ملف أرقام.</div>';
+  var stages=sec==='sales'?STAGES_SALES:STAGES_BROKER;
   return '<div class="list">'+arr.map(function(x){
     var cls=WON.indexOf(x.stage)>=0?'won':LOST.indexOf(x.stage)>=0?'lost':'';
     var di=dueInfo(x.followUp),name=sec==='broker'?(x.contact||x.name):x.name;
-    var sub=sec==='sales'?[x.company,x.phone,x.value?money(x.value)+' ج':'',x.source]:[x.contact,x.phone,x.city,x.rate?'سعر '+money(x.rate):'',x.commission?'عمولة '+money(x.commission):''];
-    return '<div class="card"><div class="info"><div class="t">'+(sec==='broker'?'<span class="badge k">'+esc(x.kind||'')+'</span>':'')+
-      (sec==='sales'&&x.companyId&&tab!=='company'?'<span class="badge co" style="cursor:pointer" onclick="openCo(\''+x.companyId+'\')">'+esc(coName(x.companyId))+'</span>':'')+
-      esc(x.name)+' <span class="badge '+cls+'">'+esc(x.stage||'')+'</span></div>'+
+    var sub=sec==='sales'?[x.company,x.phone,x.value?money(x.value)+' ج':'']:[x.contact,x.phone,x.city,x.commission?'عمولة '+money(x.commission):''];
+    var opts=stages.indexOf(x.stage)<0&&x.stage?[x.stage].concat(stages):stages;
+    return '<div class="card"><div class="info click" onclick="openForm(\''+sec+'\',\''+x.id+'\')"><div class="t">'+(sec==='broker'&&x.kind?'<span class="badge k">'+esc(x.kind)+'</span>':'')+
+      (sec==='sales'&&x.companyId&&tab!=='company'?'<span class="badge co" onclick="event.stopPropagation();openCo(\''+x.companyId+'\')">'+esc(coName(x.companyId))+'</span>':'')+esc(x.name)+'</div>'+
       '<div class="s">'+sub.filter(Boolean).map(esc).join(' · ')+'</div>'+
-      (di?'<div class="s"><span class="due '+di.c+'">متابعة: '+di.l+'</span></div>':'')+(x.note?'<div class="s">'+esc(x.note)+'</div>':'')+'</div>'+
-      '<div class="acts">'+(x.phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(x.phone,name))+'">واتساب</a>':'')+
-      (x.followUp?'<a class="btn sm ghost" target="_blank" href="'+esc(gcalLink('متابعة: '+x.name,(x.phone?'واتساب: '+waLink(x.phone,name)+'\n':'')+(x.note||''),x.followUp))+'">📅</a>':'')+
-      '<button class="btn sm ghost" onclick="openForm(\''+sec+'\',\''+x.id+'\')">تعديل</button>'+
-      '<button class="btn sm red" onclick="del(\''+sec+'\',\''+x.id+'\')">حذف</button></div></div>';
+      (di?'<div class="s"><span class="due '+di.c+'">متابعة: '+di.l+'</span></div>':'')+(x.note?'<div class="s">'+esc(String(x.note).slice(0,110))+'</div>':'')+'</div>'+
+      '<div class="acts"><select class="stsel '+cls+'" onchange="setStage(\''+sec+'\',\''+x.id+'\',this.value)">'+opts.map(function(o){return '<option'+(x.stage===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'+
+      (x.phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(x.phone,name))+'">واتساب</a>':'')+'</div></div>';
   }).join('')+'</div>';
 }
+function setStage(sec,id,v){var x=db[sec].find(function(i){return i.id===id});if(!x)return;
+  x.stage=v;x.updated=Date.now();logIt(x.name+' ← '+v,SCHEMA[sec].title);save();render()}
 
 /* ================== الميزانية ================== */
 function vMoney(){
@@ -617,14 +664,16 @@ function vMoney(){
   var ti=0,to=0;db.money.forEach(function(m){if(m.type==='مصروف')to+=num(m.amount);else ti+=num(m.amount)});
   var mn=monthNet(),bySec={};
   db.money.forEach(function(m){var k=m.companyId?coName(m.companyId)||'شركة محذوفة':(m.section||'عام');bySec[k]=bySec[k]||{i:0,o:0};if(m.type==='مصروف')bySec[k].o+=num(m.amount);else bySec[k].i+=num(m.amount)});
-  var h='<div class="stats">'+st('<span class="in">'+money(ti)+'</span>','إجمالي الدخل','')+st('<span class="out">'+money(to)+'</span>','إجمالي المصروفات','warn')+
-    st(money(ti-to),'الصافي','gold')+st(money(mn.i-mn.o),'صافي الشهر ده','navy')+'</div>';
-  h+='<div class="box"><b>حسب القسم / الشركة</b>'+Object.keys(bySec).map(function(k){return '<div style="font-size:14px;margin-top:4px">'+esc(k)+': دخل <span class="in">'+money(bySec[k].i)+'</span> · مصروف <span class="out">'+money(bySec[k].o)+'</span> · صافي <b>'+money(bySec[k].i-bySec[k].o)+'</b></div>'}).join('')+(Object.keys(bySec).length?'':'<div>لسه مفيش حركات</div>')+'</div>';
-  h+='<div class="row"><button class="btn gold" onclick="openForm(\'money\')">+ حركة فلوس</button></div>';
-  h+=arr.length?'<div class="list">'+arr.map(function(m){
-    return '<div class="card"><div class="info"><div class="t"><span class="'+(m.type==='مصروف'?'out':'in')+'">'+(m.type==='مصروف'?'−':'+')+money(m.amount)+'</span> '+esc(m.category||'')+' <span class="badge">'+esc(m.section||'عام')+'</span>'+(m.companyId?'<span class="badge co">'+esc(coName(m.companyId))+'</span>':'')+'</div>'+
-      '<div class="s">'+esc(m.date||'')+(m.note?' · '+esc(m.note):'')+'</div></div>'+
-      '<div class="acts"><button class="btn sm ghost" onclick="openForm(\'money\',\''+m.id+'\')">تعديل</button><button class="btn sm red" onclick="del(\'money\',\''+m.id+'\')">حذف</button></div></div>'}).join('')+'</div>':'<div class="empty">لسه مفيش حركات فلوس.</div>';
+  var tot=ti+to,ip=tot?Math.round(ti*100/tot):0;
+  var h='<div class="goalbox">'+ring(ip,110,'#16a34a',money(ti-to),'الصافي')+'<div class="gt"><div class="big">💰 الفلوس</div>'+
+    '<div class="chips"><span class="chip">⬆ دخل '+money(ti)+'</span><span class="chip">⬇ مصروف '+money(to)+'</span><span class="chip">📅 صافي الشهر '+money(mn.i-mn.o)+'</span></div>'+
+    '<div class="row" style="margin:10px 0 0"><button class="btn gold sm" onclick="openForm(\'money\')">+ حركة فلوس</button></div></div></div>';
+  var keys=Object.keys(bySec);
+  if(keys.length)h+='<div class="box"><b>حسب القسم / الشركة</b>'+
+    moneyBars(keys.map(function(k){return {l:k,a:bySec[k].i,b:bySec[k].o}}),'دخل','مصروف').replace(/#0ea5e9/g,'#16a34a').replace(/#f2b705/g,'#ef4444')+'</div>';
+  h+='<h2>الحركات</h2>'+(arr.length?'<div class="list">'+arr.map(function(m){
+    return '<div class="card"><div class="info click" onclick="openForm(\'money\',\''+m.id+'\')"><div class="t"><span class="'+(m.type==='مصروف'?'out':'in')+'">'+(m.type==='مصروف'?'−':'+')+money(m.amount)+'</span> '+esc(m.category||'')+' <span class="badge">'+esc(m.section||'عام')+'</span>'+(m.companyId?'<span class="badge co">'+esc(coName(m.companyId))+'</span>':'')+'</div>'+
+      '<div class="s">'+esc(m.date||'')+(m.note?' · '+esc(m.note):'')+'</div></div></div>'}).join('')+'</div>':'<div class="empty">لسه مفيش حركات فلوس.</div>');
   return h;
 }
 
@@ -727,17 +776,20 @@ function openForm(sec,id,coId){
   if(!x)return;
   if(!id){if(sec==='money')x={date:new Date().toISOString().slice(0,10),type:'دخل',section:'عام',companyId:coId||''};
     if(sec==='sales')x={companyId:coId||curCo||''};}
-  var h='<h3 style="margin:0;color:var(--navy)">'+(id?'تعديل ':'إضافة ')+sc.name+'</h3>';
+  var basic='',adv='';
   sc.fields.forEach(function(f){
-    var v=x[f.k]==null?'':x[f.k];
-    h+='<label>'+f.l+(f.req?' *':'')+'</label>';
-    if(f.t==='select')h+='<select id="f_'+f.k+'">'+f.o.map(function(o){return '<option'+(v===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>';
-    else if(f.t==='company')h+='<select id="f_'+f.k+'"><option value="">— بدون —</option>'+db.companies.map(function(c){return '<option value="'+c.id+'"'+(v===c.id?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select>';
-    else if(f.t==='textarea')h+='<textarea id="f_'+f.k+'">'+esc(v)+'</textarea>';
-    else h+='<input id="f_'+f.k+'" type="'+(f.t||'text')+'" value="'+esc(v)+'"'+(f.t==='number'?' inputmode="decimal"':'')+'>';
+    var v=x[f.k]==null?'':x[f.k],s='<label>'+f.l+(f.req?' *':'')+'</label>';
+    if(f.t==='select'){var o=f.o.indexOf(v)<0&&v?[v].concat(f.o):f.o;s+='<select id="f_'+f.k+'">'+o.map(function(o){return '<option'+(v===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>';}
+    else if(f.t==='company')s+='<select id="f_'+f.k+'"><option value="">— بدون —</option>'+db.companies.map(function(c){return '<option value="'+c.id+'"'+(v===c.id?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select>';
+    else if(f.t==='textarea')s+='<textarea id="f_'+f.k+'">'+esc(v)+'</textarea>';
+    else s+='<input id="f_'+f.k+'" type="'+(f.t||'text')+'" value="'+esc(v)+'"'+(f.t==='number'?' inputmode="decimal"':'')+'>';
+    if(f.adv)adv+=s;else basic+=s;
   });
-  h+='<div class="row" style="margin-top:14px"><button class="btn gold" onclick="saveForm(\''+sec+'\',\''+(id||'')+'\')">حفظ</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>';
-  document.getElementById('mbody').innerHTML=h;openM();
+  var delBtn=!id?'':(sec==='companies'?'<button class="btn red" onclick="delCo(\''+id+'\')">حذف</button>':'<button class="btn red" onclick="del(\''+sec+'\',\''+id+'\')">حذف</button>');
+  document.getElementById('mbody').innerHTML='<h3 style="margin:0;color:var(--navy)">'+(id?'تعديل ':'إضافة ')+sc.name+'</h3>'+basic+
+    (adv?'<details class="more"><summary>تفاصيل أكتر (اختياري)</summary>'+adv+'</details>':'')+
+    '<div class="row" style="margin-top:14px"><button class="btn gold" onclick="saveForm(\''+sec+'\',\''+(id||'')+'\')">حفظ</button>'+delBtn+'<button class="btn ghost" onclick="closeM()">إلغاء</button></div>';
+  openM();
 }
 function saveForm(sec,id){
   var sc=SCHEMA[sec],o={};
@@ -749,11 +801,8 @@ function saveForm(sec,id){
   else{o.id=uid();o.created=Date.now();if(sec==='companies')o.plan=[];db[sec].push(o)}
   save();closeM();
   if(sec==='companies'&&!id)openCo(o.id);else render();
-  if(o.followUp&&confirm('تحب تضيف ميعاد المتابعة ده لجوجل كالندر علشان يجيلك تنبيه على الموبايل؟')){
-    var nm=o.name||o.title||'';window.open(gcalLink('متابعة: '+nm,(o.phone?'واتساب: '+waLink(o.phone,o.contact||nm)+'\n':'')+(o.note||''),o.followUp),'_blank');
-  }
 }
-function del(sec,id){if(!confirm('متأكد إنك عايز تحذف؟'))return;db[sec]=db[sec].filter(function(x){return x.id!==id});save();render()}
+function del(sec,id){if(!confirm('متأكد إنك عايز تحذف؟'))return;db[sec]=db[sec].filter(function(x){return x.id!==id});save();closeM();render()}
 function findItem(sec,id){
   if(sec==='plan'){var p=id.split('|'),c=co(p[0]);if(!c)return null;var s=(c.plan||[]).find(function(x){return x.id===p[1]});
     return s?{_step:s,_co:c}:null}
