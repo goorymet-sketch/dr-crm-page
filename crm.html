@@ -124,6 +124,7 @@ h2{font-size:17px;margin:18px 0 8px;color:var(--navy)}
 details.more{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:6px 10px}
 details.more summary{cursor:pointer;font-weight:700;color:var(--teal);font-size:14px}
 .back{margin-bottom:10px}
+.node.flow::before{display:none}
 .hint{font-size:12px;color:var(--muted);margin-top:4px}
 </style>
 </head>
@@ -226,7 +227,8 @@ var SCHEMA={
 };
 
 /* ================== الداتا ================== */
-function emptyDb(){return {companies:[],sales:[],broker:[],money:[],tasks:[],waiting:[],log:[],seeds:{},settings:{waMsg:'أهلاً {name}، معاك محمد طارق من Digital Reach.'}}}
+function emptyDb(){return {companies:[],sales:[],broker:[],money:[],tasks:[],waiting:[],log:[],seeds:{},fin:defaultFin(),settings:{waMsg:'أهلاً {name}، معاك محمد طارق من Digital Reach.'}}}
+function defaultFin(){return {goal:257000,deadline:'2027-02-16',saved:0,umrahPer:1500,umrahClients:0,items:[{id:'f1',name:'المرتب',amount:0,type:'in',kind:'monthly'},{id:'f2',name:'عمولات الوساطة (تقدير)',amount:0,type:'in',kind:'monthly'},{id:'f3',name:'بيع الشقة الحالية',amount:0,type:'in',kind:'once'},{id:'f4',name:'إيجار الشقة الجديدة',amount:20000,type:'out',kind:'monthly'},{id:'f5',name:'خروجات ومناسبات والتزامات',amount:10000,type:'out',kind:'monthly'},{id:'f6',name:'قسط ڤاليو',amount:3000,type:'out',kind:'monthly'},{id:'f7',name:'قسط كونتكت',amount:2800,type:'out',kind:'monthly'},{id:'f8',name:'قسط العربية',amount:2600,type:'out',kind:'monthly'},{id:'f9',name:'قسط الاسكوتر',amount:3000,type:'out',kind:'monthly'}]}}
 var db=emptyDb();
 try{var s=localStorage.getItem(KEY); if(s){db=Object.assign(emptyDb(),JSON.parse(s));}}catch(e){}
 var tab='map', q='', fStage='', curCo='';
@@ -451,7 +453,7 @@ function vMap(){
   var com=bAct.reduce(function(a,x){return a+num(x.commission)},0),mn=monthNet();
   // الهدف
   var h='<div class="goalbox">'+ring(pct,118,'#f2b705',pct+'%','من الهدف')+
-    '<div class="gt"><div class="big">🎯 '+money(GOAL.amount)+' جنيه قبل 16/2/2027</div>'+
+    '<div class="gt"><div class="big">🎯 '+money(GOAL.amount)+' جنيه قبل '+new Date(GOAL.end).toLocaleDateString('ar-EG')+'</div>'+
     '<div style="margin-top:4px">اتحصّل <b>'+money(got)+'</b> · فاضل <b>'+money(left)+'</b></div>'+
     '<div class="chips"><span class="chip">⏳ '+days+' يوم</span><span class="chip">📆 محتاج '+money(Math.ceil(left/days))+' / يوم</span>'+
     '<span class="chip">💰 متوقع '+money(Math.round(wt))+'</span><span class="chip">🕋 رحلة 23 ديسمبر: '+umrahWon()+' من 5</span></div></div></div>';
@@ -500,13 +502,14 @@ function tlItem(f){
 }
 
 /* ================== العرض ================== */
-var TABS=[['map','🗺 الخريطة'],['follow','⏰ المتابعة'],['companies','🏢 الشركات'],['money','💰 الفلوس'],['settings','⚙ إعدادات']];
+var TABS=[['map','🗺 الخريطة'],['follow','⏰ المتابعة'],['companies','🏢 الشركات'],['money','💰 الفلوس'],['fin','🧮 حساباتي'],['settings','⚙ إعدادات']];
 function render(){
+  if(!db.fin)db.fin=defaultFin();GOAL.amount=num(db.fin.goal)||257000;GOAL.end=db.fin.deadline||GOAL.end;
   var c=overdueCount(),act=tab==='company'?'companies':(tab==='sales'||tab==='broker')?'map':tab;
   document.getElementById('nav').innerHTML=TABS.map(function(t){
     return '<button class="'+(act===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='follow'&&c?'<span class="cnt">'+c+'</span>':'')+'</button>'}).join('');
   if(tab==='company'&&!co(curCo))tab='companies';
-  var fn=({map:vMap,follow:vFollow,companies:vCompanies,company:vCompany,sales:vSec,broker:vSec,money:vMoney,settings:vSettings})[tab]||vMap;
+  var fn=({map:vMap,follow:vFollow,companies:vCompanies,company:vCompany,sales:vSec,broker:vSec,money:vMoney,fin:vFin,settings:vSettings})[tab]||vMap;
   document.getElementById('view').innerHTML=fn();
 }
 function go(t){tab=t;q='';fStage='';if(t!=='company')curCo='';render();window.scrollTo(0,0)}
@@ -518,6 +521,76 @@ function monthNet(){
   return {i:i,o:o};
 }
 function st(v,l,c){return '<div class="stat '+c+'"><b>'+v+'</b><small>'+l+'</small></div>'}
+
+
+/* ================== 🧮 حساباتي ================== */
+function finCalc(){
+  var F=db.fin,now=new Date(),end=new Date((F.deadline||GOAL.end)+'T23:59:59');
+  var days=Math.max(0,Math.ceil((end-now)/86400000)),months=days/30.44;
+  var mIn=0,mOut=0,oIn=0,oOut=0;
+  F.items.forEach(function(i){var a=num(i.amount);if(i.kind==='once'){if(i.type==='in')oIn+=a;else oOut+=a}else{if(i.type==='in')mIn+=a;else mOut+=a}});
+  var umrahM=num(F.umrahClients)*num(F.umrahPer);mIn+=umrahM;
+  var work=incomeTotal(),net=mIn-mOut;
+  var proj=num(F.saved)+work+oIn-oOut+net*months,goal=num(F.goal),gap=Math.max(0,goal-proj);
+  return {days:days,months:months,mIn:mIn,mOut:mOut,oIn:oIn,oOut:oOut,umrahM:umrahM,work:work,net:net,proj:proj,goal:goal,gap:gap,
+    pct:goal?Math.min(100,Math.max(0,Math.round(proj*100/goal))):0,
+    clients:num(F.umrahPer)?Math.ceil(gap/num(F.umrahPer)):0,perMonth:months>0?Math.ceil(gap/months):gap};
+}
+function vFin(){
+  var F=db.fin,c=finCalc(),ok=c.gap<=0;
+  var h='<div class="goalbox">'+ring(c.pct,118,ok?'#16a34a':'#f2b705',c.pct+'%','متوقع')+
+    '<div class="gt"><div class="big">🏠 '+money(c.goal)+' جنيه قبل '+new Date(F.deadline).toLocaleDateString('ar-EG')+'</div>'+
+    '<div style="margin-top:4px">المتوقع يتجمع: <b>'+money(Math.round(c.proj))+'</b> · '+(ok?'<b>✅ الهدف هيتحقق بالأرقام دي</b>':'الناقص <b>'+money(Math.round(c.gap))+'</b>')+'</div>'+
+    '<div class="chips"><span class="chip">⏳ '+c.days+' يوم (~'+c.months.toFixed(1)+' شهر)</span>'+
+    (ok?'':'<span class="chip">📆 محتاج زيادة '+money(c.perMonth)+' / شهر</span><span class="chip">🕋 = '+c.clients+' عميل عمرة زيادة</span>')+'</div></div></div>';
+  // التدفق
+  h+='<h2>🔁 الشهر بيمشي إزاي</h2><div class="grid2"><div class="box" style="text-align:center">'+
+    '<div class="node flow" style="--c:#16a34a;cursor:default"><div class="nm">⬆ بيدخل كل شهر</div><div class="bg">'+money(c.mIn)+'</div></div>'+
+    '<div style="font-size:22px;margin:6px">⬇</div>'+
+    '<div class="node flow" style="--c:#ef4444;cursor:default"><div class="nm">⬇ بيخرج كل شهر</div><div class="bg">'+money(c.mOut)+'</div></div>'+
+    '<div style="font-size:22px;margin:6px">⬇</div>'+
+    '<div class="node flow" style="--c:'+(c.net>=0?'#0ea5e9':'#ef4444')+';cursor:default"><div class="nm">'+(c.net>=0?'💚 بيفضل':'🔴 عجز')+' كل شهر</div><div class="bg">'+money(c.net)+'</div></div></div>';
+  // توزيع المصاريف
+  var outs=F.items.filter(function(i){return i.type==='out'&&i.kind!=='once'}),mx=Math.max.apply(null,outs.map(function(i){return num(i.amount)}).concat([1]));
+  h+='<div class="box"><b>💸 المصاريف الشهرية</b>'+outs.map(function(i,k){var a=num(i.amount);
+    return '<div class="mbar" style="cursor:pointer" onclick="finEdit(\''+i.id+'\')"><div class="ml">'+esc(i.name)+'</div><div class="mb"><i style="width:'+Math.max(2,a*100/mx)+'%;background:'+COLORS[(k+5)%COLORS.length]+'"></i></div><div style="width:80px;text-align:left;font-weight:700">'+money(a)+'</div></div>'}).join('')+
+    '<div class="hint">الإجمالي '+money(c.mOut)+' — دوس على أي بند تعدله</div></div></div>';
+  // حاسبة العمرة
+  h+='<h2>🕋 حاسبة عمولة العمرة</h2><div class="box"><div class="row" style="margin:0">'+
+    '<div style="flex:1;min-width:130px"><label class="hint">عدد العملاء في الشهر (تقدير)</label><input type="number" inputmode="numeric" value="'+esc(F.umrahClients)+'" onchange="setFin(\'umrahClients\',this.value)"></div>'+
+    '<div style="flex:1;min-width:130px"><label class="hint">صافيك من العميل</label><input type="number" inputmode="numeric" value="'+esc(F.umrahPer)+'" onchange="setFin(\'umrahPer\',this.value)"></div></div>'+
+    '<div style="margin-top:8px;font-size:14px">= <b class="in">'+money(c.umrahM)+'</b> في الشهر (داخلة في "بيدخل كل شهر")</div>'+
+    '<div class="hint">لو العميل جه عن طريق مسوقة، صافيك 1,000 مش 1,500.</div></div>';
+  // البنود
+  function list(t,arr){return '<h2>'+t+'</h2>'+(arr.length?'<div class="list">'+arr.map(function(i){
+    return '<div class="card"><div class="info click" onclick="finEdit(\''+i.id+'\')"><div class="t"><span class="'+(i.type==='in'?'in':'out')+'">'+(i.type==='in'?'+':'−')+money(i.amount)+'</span> '+esc(i.name)+'</div>'+
+    '<div class="s">'+(i.kind==='once'?'مرة واحدة':'كل شهر')+(num(i.amount)?'':' · ⚠ لسه من غير رقم')+'</div></div></div>'}).join('')+'</div>':'<div class="empty">لا يوجد</div>')}
+  h+=list('⬆ الدخل',F.items.filter(function(i){return i.type==='in'}));
+  h+=list('⬇ المصاريف والالتزامات',F.items.filter(function(i){return i.type==='out'}));
+  h+='<div class="row" style="margin-top:10px"><button class="btn gold" onclick="finEdit(\'\')">+ بند جديد</button></div>';
+  // الأساسيات
+  h+='<h2>⚙ أساسيات الحساب</h2><div class="box"><div class="row" style="margin:0">'+
+    '<div style="flex:1;min-width:130px"><label class="hint">المبلغ المطلوب</label><input type="number" value="'+esc(F.goal)+'" onchange="setFin(\'goal\',this.value)"></div>'+
+    '<div style="flex:1;min-width:130px"><label class="hint">آخر ميعاد</label><input type="date" value="'+esc(F.deadline)+'" onchange="setFin(\'deadline\',this.value)"></div>'+
+    '<div style="flex:1;min-width:130px"><label class="hint">المتحوّش معاك دلوقتي</label><input type="number" value="'+esc(F.saved)+'" onchange="setFin(\'saved\',this.value)"></div></div>'+
+    '<div class="hint" style="margin-top:8px">المتوقع = المتحوّش ('+money(F.saved)+') + اللي اتحصّل من الشغل في تاب الفلوس ('+money(c.work)+') + الدخل اللي بييجي مرة واحدة ('+money(c.oIn)+')'+(c.oOut?' − مصاريف مرة واحدة ('+money(c.oOut)+')':'')+' + اللي بيفضل كل شهر × '+c.months.toFixed(1)+' شهر.</div>'+
+    '<div class="hint">ده تقدير مبني على الأرقام اللي هنا، مش ضمان.</div></div>';
+  return h;
+}
+function setFin(k,v){db.fin[k]=(k==='deadline')?v:num(v);save();render()}
+function finEdit(id){var i=id?db.fin.items.find(function(x){return x.id===id}):{name:'',amount:'',type:'out',kind:'monthly'};
+  document.getElementById('mbody').innerHTML='<h3 style="margin:0;color:var(--navy)">'+(id?'تعديل بند':'بند جديد')+'</h3>'+
+    '<label>اسم البند *</label><input id="fi_n" value="'+esc(i.name)+'">'+
+    '<label>المبلغ</label><input id="fi_a" type="number" inputmode="decimal" value="'+esc(i.amount)+'">'+
+    '<label>النوع</label><select id="fi_t"><option value="in"'+(i.type==='in'?' selected':'')+'>دخل</option><option value="out"'+(i.type==='out'?' selected':'')+'>مصروف / التزام</option></select>'+
+    '<label>بيتكرر؟</label><select id="fi_k"><option value="monthly"'+(i.kind!=='once'?' selected':'')+'>كل شهر</option><option value="once"'+(i.kind==='once'?' selected':'')+'>مرة واحدة</option></select>'+
+    '<div class="row" style="margin-top:14px"><button class="btn gold" onclick="finSave(\''+(id||'')+'\')">حفظ</button>'+(id?'<button class="btn red" onclick="finDel(\''+id+'\')">حذف</button>':'')+'<button class="btn ghost" onclick="closeM()">إلغاء</button></div>';
+  openM()}
+function finSave(id){var n=document.getElementById('fi_n').value.trim();if(!n){alert('اكتب اسم البند');return}
+  var o={name:n,amount:num(document.getElementById('fi_a').value),type:document.getElementById('fi_t').value,kind:document.getElementById('fi_k').value};
+  if(id)Object.assign(db.fin.items.find(function(x){return x.id===id}),o);else{o.id=uid();db.fin.items.push(o)}
+  logIt('حساباتي: '+n+' = '+money(o.amount),'حساباتي');save();closeM();render()}
+function finDel(id){if(!confirm('تحذف البند ده؟'))return;db.fin.items=db.fin.items.filter(function(x){return x.id!==id});save();closeM();render()}
 
 /* ================== ⏰ المتابعة ================== */
 function vFollow(){
