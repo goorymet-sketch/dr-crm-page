@@ -81,7 +81,7 @@ def collect(db, tz):
     for x in db.get("sales", []):
         if x.get("followUp"):
             extra = comps.get(x.get("companyId")) or x.get("company") or ""
-            add("sales:" + x["id"], x["followUp"], "مبيعات", x.get("name", "") + (" — " + extra if extra else ""),
+            add("sales:" + x["id"], x["followUp"], x.get("svc") or "مبيعات", x.get("name", "") + (" — " + extra if extra else ""),
                 x.get("phone"), x.get("name"), x.get("note", ""))
     for x in db.get("broker", []):
         if x.get("followUp"):
