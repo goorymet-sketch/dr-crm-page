@@ -270,7 +270,7 @@ var SCHEMA={
 
 /* ================== الداتا ================== */
 function emptyDb(){return {companies:[],sales:[],broker:[],money:[],tasks:[],waiting:[],log:[],seeds:{},fin:defaultFin(),settings:{waMsg:'أهلاً {name}، معاك محمد طارق من Digital Reach.'}}}
-function defaultFin(){return {goal:257000,deadline:'2027-02-16',saved:0,umrahPer:1500,umrahClients:0,commUsd:5,usdRate:53.8,grpPax:0,grpNights:0,items:[{id:'f1',name:'المرتب',amount:0,type:'in',kind:'monthly'},{id:'f2',name:'عمولات الوساطة (تقدير)',amount:0,type:'in',kind:'monthly'},{id:'f3',name:'بيع الشقة الحالية',amount:0,type:'in',kind:'once'},{id:'f4',name:'إيجار الشقة الجديدة',amount:20000,type:'out',kind:'monthly'},{id:'f5',name:'خروجات ومناسبات والتزامات',amount:10000,type:'out',kind:'monthly'},{id:'f6',name:'قسط ڤاليو',amount:3000,type:'out',kind:'monthly'},{id:'f7',name:'قسط كونتكت',amount:2800,type:'out',kind:'monthly'},{id:'f8',name:'قسط العربية',amount:2600,type:'out',kind:'monthly'},{id:'f9',name:'قسط الاسكوتر',amount:3000,type:'out',kind:'monthly'}]}}
+function defaultFin(){return {goal:257000,deadline:'2027-02-16',saved:0,umrahPer:1500,umrahClients:0,commUsd:5,usdRate:53.8,grpPax:0,grpNights:0,items:[{id:'f1',name:'المرتب',amount:0,type:'in',kind:'monthly'},{id:'f2',name:'عمولات الوساطة (تقدير)',amount:0,type:'in',kind:'monthly'},{id:'f3',name:'بيع الشقة الحالية',amount:0,type:'in',kind:'once'},{id:'f4',name:'إيجار الشقة الجديدة',amount:15000,type:'out',kind:'monthly',start:'2027-01-31'},{id:'f5',name:'خروجات ومناسبات والتزامات',amount:10000,type:'out',kind:'monthly'},{id:'f6',name:'قسط ڤاليو',amount:3000,type:'out',kind:'monthly'},{id:'f7',name:'قسط كونتكت',amount:2800,type:'out',kind:'monthly'},{id:'f8',name:'قسط العربية',amount:2600,type:'out',kind:'monthly'},{id:'f9',name:'قسط الاسكوتر',amount:3000,type:'out',kind:'monthly'}]}}
 var db=emptyDb();
 try{var s=localStorage.getItem(KEY); if(s){db=Object.assign(emptyDb(),JSON.parse(s));}}catch(e){}
 var tab='map', q='', fStage='', fSvc='', curCo='', PRE=null;
@@ -644,16 +644,29 @@ function st(v,l,c){return '<div class="stat '+c+'"><b>'+v+'</b><small>'+l+'</sma
 
 
 /* ================== 🧮 حساباتي ================== */
+// بند شهري ليه تاريخ بداية: بيتحسب بعدد الدفعات الفعلية من تاريخه لحد الميعاد، مش من النهارده.
+// الإيجار المتسجل من قبل خانة التاريخ بياخد آخر يناير 2027 (كلام goory 29-12-2026) لحد ما يتعدل من الفورم
+function itemStart(i){return i.start!=null?i.start:(i.id==='f4'||/إيجار الشقة الجديدة/.test(i.name||''))?'2027-01-31':''}
+function payCount(start,now,end){
+  var p=start.split('-').map(Number),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),n=0;
+  for(var k=0;k<600;k++){var last=new Date(p[0],p[1]+k,0).getDate(),d=new Date(p[0],p[1]-1+k,Math.min(p[2],last));
+    if(d>end)break;if(d>=t0)n++}
+  return n}
+function dLabel(d){return new Date(d+'T00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}
 function finCalc(){
   var F=db.fin,now=new Date(),end=new Date((F.deadline||GOAL.end)+'T23:59:59');
   var days=Math.max(0,Math.ceil((end-now)/86400000)),months=days/30.44;
-  var mIn=0,mOut=0,oIn=0,oOut=0;
-  F.items.forEach(function(i){var a=num(i.amount);if(i.kind==='once'){if(i.type==='in')oIn+=a;else oOut+=a}else{if(i.type==='in')mIn+=a;else mOut+=a}});
-  var umrahM=num(F.umrahClients)*num(F.umrahPer);mIn+=umrahM;
-  var grpM=num(F.grpPax)*num(F.grpNights)*commNight();mIn+=grpM;
+  var mIn=0,mOut=0,oIn=0,oOut=0,flow=0,dated=0,later=[],today=toLocalDT(now).slice(0,10);
+  F.items.forEach(function(i){var a=num(i.amount);if(i.kind==='once'){if(i.type==='in')oIn+=a;else oOut+=a}else{
+    var sg=i.type==='in'?1:-1,sd=itemStart(i);
+    if(sd){var pays=payCount(sd,now,end);dated+=sg*a*pays;if(sd>today){if(a)later.push({i:i,start:sd,pays:pays});return}}
+    else flow+=sg*a;
+    if(sg>0)mIn+=a;else mOut+=a}});
+  var umrahM=num(F.umrahClients)*num(F.umrahPer);mIn+=umrahM;flow+=umrahM;
+  var grpM=num(F.grpPax)*num(F.grpNights)*commNight();mIn+=grpM;flow+=grpM;
   var work=incomeTotal(),net=mIn-mOut;
-  var proj=num(F.saved)+work+oIn-oOut+net*months,goal=num(F.goal),gap=Math.max(0,goal-proj);
-  return {days:days,months:months,mIn:mIn,mOut:mOut,oIn:oIn,oOut:oOut,umrahM:umrahM,grpM:grpM,work:work,net:net,proj:proj,goal:goal,gap:gap,
+  var proj=num(F.saved)+work+oIn-oOut+flow*months+dated,goal=num(F.goal),gap=Math.max(0,goal-proj);
+  return {flow:flow,dated:dated,later:later,days:days,months:months,mIn:mIn,mOut:mOut,oIn:oIn,oOut:oOut,umrahM:umrahM,grpM:grpM,work:work,net:net,proj:proj,goal:goal,gap:gap,
     pct:goal?Math.min(100,Math.max(0,Math.round(proj*100/goal))):0,
     nightsNeed:Math.ceil(gap/commNight()),perMonth:months>0?Math.ceil(gap/months):gap};
 }
@@ -670,9 +683,10 @@ function vFin(){
     '<div style="font-size:22px;margin:6px">⬇</div>'+
     '<div class="node flow" style="--c:#ef4444;cursor:default"><div class="nm">⬇ بيخرج كل شهر</div><div class="bg">'+money(c.mOut)+'</div></div>'+
     '<div style="font-size:22px;margin:6px">⬇</div>'+
-    '<div class="node flow" style="--c:'+(c.net>=0?'#0ea5e9':'#ef4444')+';cursor:default"><div class="nm">'+(c.net>=0?'💚 بيفضل':'🔴 عجز')+' كل شهر</div><div class="bg">'+money(c.net)+'</div></div></div>';
+    '<div class="node flow" style="--c:'+(c.net>=0?'#0ea5e9':'#ef4444')+';cursor:default"><div class="nm">'+(c.net>=0?'💚 بيفضل':'🔴 عجز')+' كل شهر</div><div class="bg">'+money(c.net)+'</div></div>'+
+    c.later.map(function(l){return '<div class="hint" style="margin-top:8px">📅 من '+dLabel(l.start)+': '+esc(l.i.name)+' '+(l.i.type==='in'?'+':'−')+money(l.i.amount)+' كل شهر</div>'}).join('')+'</div>';
   // توزيع المصاريف
-  var outs=F.items.filter(function(i){return i.type==='out'&&i.kind!=='once'}),mx=Math.max.apply(null,outs.map(function(i){return num(i.amount)}).concat([1]));
+  var outs=F.items.filter(function(i){return i.type==='out'&&i.kind!=='once'&&!c.later.some(function(l){return l.i===i})}),mx=Math.max.apply(null,outs.map(function(i){return num(i.amount)}).concat([1]));
   h+='<div class="box"><b>💸 المصاريف الشهرية</b>'+outs.map(function(i,k){var a=num(i.amount);
     return '<div class="mbar" style="cursor:pointer" onclick="finEdit(\''+i.id+'\')"><div class="ml">'+esc(i.name)+'</div><div class="mb"><i style="width:'+Math.max(2,a*100/mx)+'%;background:'+COLORS[(k+5)%COLORS.length]+'"></i></div><div style="width:80px;text-align:left;font-weight:700">'+money(a)+'</div></div>'}).join('')+
     '<div class="hint">الإجمالي '+money(c.mOut)+' — دوس على أي بند تعدله</div></div></div>';
@@ -688,7 +702,7 @@ function vFin(){
   // البنود
   function list(t,arr){return '<h2>'+t+'</h2>'+(arr.length?'<div class="list">'+arr.map(function(i){
     return '<div class="card"><div class="info click" onclick="finEdit(\''+i.id+'\')"><div class="t"><span class="'+(i.type==='in'?'in':'out')+'">'+(i.type==='in'?'+':'−')+money(i.amount)+'</span> '+esc(i.name)+'</div>'+
-    '<div class="s">'+(i.kind==='once'?'مرة واحدة':'كل شهر')+(num(i.amount)?'':' · ⚠ لسه من غير رقم')+'</div></div></div>'}).join('')+'</div>':'<div class="empty">لا يوجد</div>')}
+    '<div class="s">'+(i.kind==='once'?'مرة واحدة':'كل شهر'+(itemStart(i)?' · بداية من '+dLabel(itemStart(i)):''))+(num(i.amount)?'':' · ⚠ لسه من غير رقم')+'</div></div></div>'}).join('')+'</div>':'<div class="empty">لا يوجد</div>')}
   h+=list('⬆ الدخل',F.items.filter(function(i){return i.type==='in'}));
   h+=list('⬇ المصاريف والالتزامات',F.items.filter(function(i){return i.type==='out'}));
   h+='<div class="row" style="margin-top:10px"><button class="btn gold" onclick="finEdit(\'\')">+ بند جديد</button></div>';
@@ -697,7 +711,7 @@ function vFin(){
     '<div style="flex:1;min-width:130px"><label class="hint">المبلغ المطلوب</label><input type="number" value="'+esc(F.goal)+'" onchange="setFin(\'goal\',this.value)"></div>'+
     '<div style="flex:1;min-width:130px"><label class="hint">آخر ميعاد</label><input type="date" value="'+esc(F.deadline)+'" onchange="setFin(\'deadline\',this.value)"></div>'+
     '<div style="flex:1;min-width:130px"><label class="hint">المتحوّش معاك دلوقتي</label><input type="number" value="'+esc(F.saved)+'" onchange="setFin(\'saved\',this.value)"></div></div>'+
-    '<div class="hint" style="margin-top:8px">المتوقع = المتحوّش ('+money(F.saved)+') + اللي اتحصّل من الشغل في تاب الفلوس ('+money(c.work)+') + الدخل اللي بييجي مرة واحدة ('+money(c.oIn)+')'+(c.oOut?' − مصاريف مرة واحدة ('+money(c.oOut)+')':'')+' + اللي بيفضل كل شهر × '+c.months.toFixed(1)+' شهر.</div>'+
+    '<div class="hint" style="margin-top:8px">المتوقع = المتحوّش ('+money(F.saved)+') + اللي اتحصّل من الشغل في تاب الفلوس ('+money(c.work)+') + الدخل اللي بييجي مرة واحدة ('+money(c.oIn)+')'+(c.oOut?' − مصاريف مرة واحدة ('+money(c.oOut)+')':'')+' + اللي بيفضل كل شهر ('+money(c.flow)+') × '+c.months.toFixed(1)+' شهر'+(c.dated?' '+(c.dated<0?'−':'+')+' البنود اللي ليها تاريخ بداية ('+money(Math.abs(c.dated))+')':'')+'.</div>'+
     '<div class="hint">ده تقدير مبني على الأرقام اللي هنا، مش ضمان.</div></div>';
   return h;
 }
@@ -708,10 +722,11 @@ function finEdit(id){var i=id?db.fin.items.find(function(x){return x.id===id}):{
     '<label>المبلغ</label><input id="fi_a" type="number" inputmode="decimal" value="'+esc(i.amount)+'">'+
     '<label>النوع</label><select id="fi_t"><option value="in"'+(i.type==='in'?' selected':'')+'>دخل</option><option value="out"'+(i.type==='out'?' selected':'')+'>مصروف / التزام</option></select>'+
     '<label>بيتكرر؟</label><select id="fi_k"><option value="monthly"'+(i.kind!=='once'?' selected':'')+'>كل شهر</option><option value="once"'+(i.kind==='once'?' selected':'')+'>مرة واحدة</option></select>'+
+    '<label>بيبدأ إمتى؟ (للشهري، وسيبها فاضية لو شغال من دلوقتي)</label><input id="fi_s" type="date" value="'+esc(id?itemStart(i):'')+'">'+
     '<div class="row" style="margin-top:14px"><button class="btn gold" onclick="finSave(\''+(id||'')+'\')">حفظ</button>'+(id?'<button class="btn red" onclick="finDel(\''+id+'\')">حذف</button>':'')+'<button class="btn ghost" onclick="closeM()">إلغاء</button></div>';
   openM()}
 function finSave(id){var n=document.getElementById('fi_n').value.trim();if(!n){alert('اكتب اسم البند');return}
-  var o={name:n,amount:num(document.getElementById('fi_a').value),type:document.getElementById('fi_t').value,kind:document.getElementById('fi_k').value};
+  var o={name:n,amount:num(document.getElementById('fi_a').value),type:document.getElementById('fi_t').value,kind:document.getElementById('fi_k').value,start:document.getElementById('fi_s').value};
   if(id)Object.assign(db.fin.items.find(function(x){return x.id===id}),o);else{o.id=uid();db.fin.items.push(o)}db.fin.updated=Date.now();
   logIt('حساباتي: '+n+' = '+money(o.amount),'حساباتي');save();closeM();render()}
 function finDel(id){if(!confirm('تحذف البند ده؟'))return;db.fin.items=db.fin.items.filter(function(x){return x.id!==id});db.fin.updated=Date.now();save();closeM();render()}
