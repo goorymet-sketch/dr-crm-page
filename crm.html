@@ -200,7 +200,7 @@ var firebaseConfig={
 var DOC_PATH=['crmData','simple'];
 var KEY='dr_simple_crm_v1';
 
-var STAGES_SALES=['جديد','تم التواصل','مهتم','عرض سعر','تم البيع','خسارة'];
+var STAGES_SALES=['جديد','تم التواصل','رد','مهتم','عرض سعر','تم البيع','خسارة'];
 var STAGES_BROKER=['جديد','تفاوض أسعار','أسعار متاحة','عرض لشركة','حجز مؤكد','عمولة محصلة','مرفوض'];
 // الشغلانات التلاتة: كل عميل في المبيعات تابع لواحدة. SVC_N مش شغلانة، دي علامة للقديم اللي لسه ماتصنفش
 var SVC_B='وساطة جروبات',SVC_M='تسويق سياحة',SVC_D='بيع داتا',SVC_N='محتاجة تتصنف';
@@ -299,6 +299,11 @@ function svcOf(x){
 }
 function isOpenLead(x){return WON.indexOf(x.stage)<0&&LOST.indexOf(x.stage)<0}
 function isOpenReq(x){return LOST.indexOf(x.stage)<0&&x.stage!=='عمولة محصلة'}
+// مستني رد = عملاء "تم التواصل" + القايمة اليدوي، واللي موجود في الاتنين بنفس الرقم بيتعد مرة واحدة
+function waitInfo(){
+  var L=db.sales.filter(function(x){return x.stage==='تم التواصل'}),ph={};L.forEach(function(x){if(x.phone)ph[waNumber(x.phone)]=1});
+  var man=(db.waiting||[]).filter(function(w){return w.status==='مستني'}),only=man.filter(function(w){return !(w.phone&&ph[waNumber(w.phone)])});
+  return {leads:L.length,man:man,total:L.length+only.length}}
 function bySvc(v){return db.sales.filter(function(x){return svcOf(x)===v})}
 
 var remTimer=null;
@@ -530,10 +535,11 @@ function ring(p,sz,col,inner,sub){p=Math.max(0,Math.min(100,p||0));var r=sz/2-8,
   '<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-p/100)).toFixed(1)+'" transform="rotate(-90 '+cx+' '+cx+')"/>'+
   '<text x="50%" y="'+(sub?'45%':'50%')+'" dominant-baseline="middle" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="'+Math.round(sz/5)+'" fill="currentColor">'+inner+'</text>'+
   (sub?'<text x="50%" y="66%" dominant-baseline="middle" text-anchor="middle" font-family="Cairo" font-size="'+Math.round(sz/10)+'" fill="currentColor" opacity=".7">'+sub+'</text>':'')+'</svg>'}
+var ST_COL={'عرض سعر':'#f97316','تم البيع':'#16a34a','خسارة':'#ef4444'};
 function funnel(arr,stages,clickFn,cur){
   var cnt=stages.map(function(s){return arr.filter(function(x){return x.stage===s}).length}),mx=Math.max.apply(null,cnt.concat([1]));
   return '<div class="fun">'+stages.map(function(s,i){var w=Math.max(8,Math.round(cnt[i]*100/mx));
-    return '<div class="fr'+(cur===s?' on':'')+'" onclick="'+clickFn+'(\''+esc(s)+'\')"><div class="fl">'+esc(s)+'</div><div class="fb"><i style="width:'+w+'%;background:'+COLORS[i%COLORS.length]+'">'+cnt[i]+'</i></div></div>'}).join('')+'</div>'}
+    return '<div class="fr'+(cur===s?' on':'')+'" onclick="'+clickFn+'(\''+esc(s)+'\')"><div class="fl">'+esc(s)+'</div><div class="fb"><i style="width:'+w+'%;background:'+(ST_COL[s]||COLORS[i%COLORS.length])+'">'+cnt[i]+'</i></div></div>'}).join('')+'</div>'}
 function node(ic,nm,big,sb,col,goTo){return '<div class="node" style="--c:'+col+'" onclick="go(\''+goTo+'\')"><div class="ic">'+ic+'</div><div class="nm">'+nm+'</div><div class="bg">'+big+'</div><div class="sb">'+sb+'</div></div>'}
 function goStage(sec,s){tab=sec;q='';fSvc='';fStage=s;curCo='';render();window.scrollTo(0,0)}
 function goSales(s){goStage('sales',s)}
@@ -545,8 +551,11 @@ function goSvc(v){tab='sales';q='';fStage='';fSvc=v;curCo='';render();window.scr
 function secStage(s){fStage=fStage===s?'':s;render()}
 
 /* ================== 🗺 الخريطة (الرئيسية) ================== */
-function svcNode(v){var I=SVC_INFO[v],a=bySvc(v),o=a.filter(isOpenLead).length,f=a.filter(function(x){return x.stage==='جديد'}).length;
-  return '<div class="node" style="--c:'+I.c+'" onclick="goSvc(\''+v+'\')"><div class="ic">'+I.ic+'</div><div class="nm">'+v+'</div><div class="bg">'+o+'</div><div class="sb">عميل مفتوح · '+f+' لسه ماتكلموش</div></div>'}
+function svcNode(v){var I=SVC_INFO[v],a=bySvc(v).filter(isOpenLead);
+  function n(st){return a.filter(function(x){return x.stage===st}).length}
+  var f=n('جديد'),w=n('تم التواصل');
+  return '<div class="node" style="--c:'+I.c+'" onclick="goSvc(\''+v+'\')"><div class="ic">'+I.ic+'</div><div class="nm">'+v+'</div><div class="bg">'+a.length+'</div>'+
+    '<div class="sb">'+f+' لسه ماتكلموش<br>'+w+' مستني رد<br><b>'+(a.length-f-w)+' ردوا</b></div></div>'}
 function todayBlock(fu){
   return '<h2>⏰ النهارده والمتأخر ('+fu.length+')</h2>'+(fu.length?'<div class="tl">'+fu.slice(0,6).map(tlItem).join('')+'</div>'+(fu.length>6?'<button class="btn ghost sm" style="margin-bottom:14px" onclick="go(\'follow\')">عرض الكل ('+fu.length+') ←</button>':'')
     :'<div class="empty" style="margin-bottom:14px">'+nextUp()+'</div>')}
@@ -558,7 +567,7 @@ function vMap(){
   var days=Math.max(1,Math.ceil((end-now)/86400000)),pct=Math.min(100,Math.round(got*100/GOAL.amount));
   var deals=openDeals(),wt=deals.reduce(function(a,d){return a+d.w},0);
   var fu=followUps().filter(function(f){return new Date(f.x.followUp)<t1});
-  var wait=db.waiting.filter(function(w){return w.status==='مستني'});
+  var wait=waitInfo().total;
   var sOpen=db.sales.filter(function(x){return WON.indexOf(x.stage)<0&&LOST.indexOf(x.stage)<0}).length;
   var sWon=db.sales.filter(function(x){return x.stage==='تم البيع'}).length;
   var bAct=db.broker.filter(isOpenReq);
@@ -574,11 +583,11 @@ function vMap(){
   var un=bySvc(SVC_N).length;if(un)h+='<div class="box" style="cursor:pointer" onclick="goSvc(SVC_N)">❓ <b>'+un+'</b> عميل محتاج يتصنف: وساطة ولا تسويق ولا داتا؟ <b style="color:#0f766e">صنّفهم ←</b></div>';
   // الخريطة الذهنية
   h+='<div class="mm"><div class="core">Digital Reach<small>'+now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</small></div><div class="stem"></div><div class="branches">'+
-    node('⏰','المتابعة',fu.length,'النهارده والمتأخر · '+wait.length+' مستني رد',fu.length?'#ef4444':'#14b8a6','follow')+
+    node('⏰','المتابعة',fu.length,'النهارده والمتأخر · '+wait+' مستني رد',fu.length?'#ef4444':'#14b8a6','follow')+
     svcNode(SVC_B)+svcNode(SVC_M)+svcNode(SVC_D)+
     node('🧳','طلبات الجروبات',bAct.length,'طلب مفتوح · عمولة '+money(com),'#8b5cf6','broker')+
     node('🤝','المبيعات',sOpen,'كل العملاء · '+sWon+' تم البيع','#0f766e','sales')+
-    node('🏢','الشركات',db.companies.length,'شركة بخططها وعملائها','#0b1f3a','companies')+
+    (db.companies.length?node('🏢','الشركات',db.companies.length,'شركة بخططها وعملائها','#0b1f3a','companies'):'')+
     node('💰','الفلوس',money(mn.i-mn.o),'صافي الشهر ده','#16a34a','money')+
     '</div></div>';
   // مراحل
@@ -746,9 +755,9 @@ function staff(){
   var waitOld=(db.waiting||[]).filter(function(w){return w.status==='مستني'&&dSince(w.sentAt)>=2});
   // سارة — الرسايل والمتابعات مع العملاء
   function bySt(st,d){return db.sales.filter(function(x){return st.indexOf(x.stage)>=0&&!x.followUp&&dSince(x.updated)>=d}).sort(function(a,b){return num(b.updated)-num(a.updated)})}
-  var fresh=bySt(['جديد'],0),stuck=bySt(['مهتم','عرض سعر'],3),silent=bySt(['تم التواصل'],3);
+  var fresh=bySt(['جديد'],0),stuck=bySt(['مهتم','عرض سعر'],3),silent=bySt(['تم التواصل'],3),replied=bySt(['رد'],0);
   function sJob(x,sub){return job(x.name+(x.stage==='جديد'?'':' — '+x.stage),svcOf(x)+' · '+sub,bWa(x.phone,x.name)+bEd('sales',x.id))}
-  var sJobs=stuck.slice(0,4).map(function(x){return sJob(x,'واقف من '+dSince(x.updated)+' يوم')})
+  var sJobs=replied.slice(0,6).map(function(x){return sJob(x,'رد عليك، شوف الخطوة الجاية')}).concat(stuck.slice(0,4).map(function(x){return sJob(x,'واقف من '+dSince(x.updated)+' يوم')}))
     .concat(silent.slice(0,4).map(function(x){return sJob(x,'ماردش من '+dSince(x.updated)+' يوم، ابعت متابعة واحدة')}))
     .concat(waitOld.slice(0,4).map(function(w){return job('ابعت تاني لـ '+w.who,'مستني رده '+ago(w.sentAt),(w.phone?'<a class="btn sm wa" target="_blank" href="https://wa.me/'+waNumber(w.phone)+'">واتساب</a>':'')+'<button class="btn sm teal" onclick="waitDone(\''+w.id+'\',\'رد\')">ردّ ✓</button>')}))
     .concat(fresh.slice(0,5).map(function(x){return job(x.name,svcOf(x)+' · لسه ماتكلمش',bWa(x.phone,x.name)+'<button class="btn sm teal" onclick="setStage(\'sales\',\''+x.id+'\',\'تم التواصل\')">كلمته ✓</button>')}));
@@ -770,8 +779,8 @@ function staff(){
   out.push({id:'karim',av:'🔎',nm:'كريم',rl:'الباحث: شركات جديدة وأرقامها',c:'#0ea5e9',n:low+noPh.length,
     say:(low?'القايمة قليلة في '+low+' من 3 شغلانات، محتاجين شركات جديدة.':'القايمة فيها شركات كفاية. كلّمهم قبل ما ندوّر على غيرهم.')+(noPh.length?' وفيه '+noPh.length+' من غير رقم.':''),
     jobs:kJobs,ask:'كريم، هاتلي 10 شركات لكل شغلانة: 10 وساطة و10 تسويق و10 داتا'});
-  out.push({id:'sara',av:'👩‍💼',nm:'سارة',rl:'المبيعات: الرسايل والمتابعة',c:'#8b5cf6',n:stuck.length+silent.length+waitOld.length+fresh.length,
-    say:(stuck.length?stuck.length+' مهتمين واقفين من 3 أيام، ودول أقرب ناس للبيع. ':'')+(silent.length+waitOld.length?(silent.length+waitOld.length)+' ماردوش ومحتاجين متابعة. ':'')+(fresh.length?fresh.length+' جداد لسه ماتكلموش.':'')||'كل العملاء متابَعين 👌',
+  out.push({id:'sara',av:'👩‍💼',nm:'سارة',rl:'المبيعات: الرسايل والمتابعة',c:'#8b5cf6',n:replied.length+stuck.length+silent.length+waitOld.length+fresh.length,
+    say:(replied.length?replied.length+' ردوا عليك، ابدأ بيهم. ':'')+(stuck.length?stuck.length+' مهتمين واقفين من 3 أيام، ودول أقرب ناس للبيع. ':'')+(silent.length+waitOld.length?(silent.length+waitOld.length)+' ماردوش ومحتاجين متابعة. ':'')+(fresh.length?fresh.length+' جداد لسه ماتكلموش.':'')||'كل العملاء متابَعين 👌',
     jobs:sJobs,ask:'سارة، اكتبي رسايل لأول 5 شركات في القايمة'});
   // مريم — الميديا: عينات وشغل التسويق
   var mk=bySvc(SVC_M),hot=mk.filter(function(x){return x.stage==='مهتم'||x.stage==='عرض سعر'}),won=mk.filter(function(x){return x.stage==='تم البيع'}),noDep=won.filter(function(x){return !num(x.deposit)});
@@ -779,7 +788,7 @@ function staff(){
     say:hot.length||won.length?(hot.length?hot.length+' مهتمين بالتسويق، جهّز لهم عينة. ':'')+(won.length?won.length+' عميل تسويق'+(noDep.length?'، منهم '+noDep.length+' المقدم مش متسجل. ماتبدأش قبله.':'.'):''):'مفيش حد مهتم بالتسويق لسه. أول شركة ترد من قايمة التسويق، نجهز لها عينة.',
     jobs:hot.slice(0,5).map(function(x){return job(x.name+' — '+x.stage,'عينة ريل أو تصميم',bWa(x.phone,x.name)+bEd('sales',x.id))}).concat(noDep.slice(0,4).map(function(x){return job(x.name,'سجّل المقدم من "تفاصيل أكتر"',bEd('sales',x.id))})),
     ask:'مريم، اعملي عينة ريل لشركة سياحة'});
-  return {list:out,fu:fu,late:late,c:c,fresh:fresh,stuck:stuck,silent:silent,waitOld:waitOld,collect:collect,rStuck:rStuck};
+  return {list:out,fu:fu,late:late,c:c,fresh:fresh,replied:replied,stuck:stuck,silent:silent,waitOld:waitOld,collect:collect,rStuck:rStuck};
 }
 function vOffice(){
   var S=staff(),now=new Date();
@@ -789,6 +798,7 @@ function vOffice(){
   if(S.collect.length)top.push('حصّل عمولة '+S.collect[0].name+'.');
   if(S.fu.length>S.late.length)top.push('متابعات النهارده: '+(S.fu.length-S.late.length)+'. ابدأ بـ"'+S.fu[S.late.length].title+'".');
   if(S.rStuck.length)top.push('حرّك طلب '+S.rStuck[0].name+' قبل ما الجروب يروح لحد تاني.');
+  if(S.replied.length)top.push('فيه '+S.replied.length+' عميل ردوا عليك. ابدأ بـ"'+S.replied[0].name+'" وشوف الخطوة الجاية.');
   if(S.stuck.length)top.push('كلّم '+S.stuck[0].name+'، مهتم وواقف من '+dSince(S.stuck[0].updated)+' يوم.');
   if(S.silent.length+S.waitOld.length)top.push('ابعت متابعة للي ماردوش ('+(S.silent.length+S.waitOld.length)+').');
   if(S.fresh.length)top.push('عندك '+S.fresh.length+' شركة جديدة لسه ماتكلمتش.');
@@ -812,18 +822,18 @@ function vFollow(){
   var late=fu.filter(function(f){return new Date(f.x.followUp)<t0});
   var today=fu.filter(function(f){var d=new Date(f.x.followUp);return d>=t0&&d<t1});
   var next=fu.filter(function(f){return new Date(f.x.followUp)>=t1});
-  var wait=db.waiting.filter(function(w){return w.status==='مستني'}).sort(function(a,b){return new Date(a.sentAt)-new Date(b.sentAt)});
-  var h='<div class="stats">'+st(late.length,'🔴 متأخر','warn')+st(today.length,'🟡 النهارده','gold')+st(next.length,'🔵 جاي','')+st(wait.length,'⏳ مستني رد','navy')+'</div>';
+  var WI=waitInfo(),wait=WI.man.slice().sort(function(a,b){return new Date(a.sentAt)-new Date(b.sentAt)});
+  var h='<div class="stats">'+st(late.length,'🔴 متأخر','warn')+st(today.length,'🟡 النهارده','gold')+st(next.length,'🔵 جاي','')+st(WI.total,'⏳ مستني رد','navy')+'</div>';
   h+='<div class="row"><button class="btn teal" onclick="openForm(\'tasks\')">+ مهمة متابعة</button><button class="btn gold" onclick="editWait(\'\')">+ بعتّ لحد ومستني رده</button></div>';
   h+='<div class="hint" style="margin-bottom:10px">🔔 '+(db.settings.remUrl?'التنبيهات شغالة: إيميل قبل كل متابعة بـ 15 دقيقة + ملخص 9 الصبح.':'التنبيهات لسه مش متفعلة — من ⚙ إعدادات.')+'</div>';
   function grp(t,a){return '<h2>'+t+' ('+a.length+')</h2>'+(a.length?'<div class="tl">'+a.map(tlItem).join('')+'</div>':'<div class="empty">لا يوجد</div>')}
   h+=grp('🔴 متأخر',late)+grp('🟡 النهارده',today);
-  h+='<h2>⏳ مستني رد ('+wait.length+')</h2>'+(wait.length?'<div class="tl">'+wait.map(function(w){var old=Date.now()-new Date(w.sentAt)>86400000;
+  h+='<h2>⏳ مستني رد ('+WI.total+')</h2>'+(WI.leads?'<div class="box" style="cursor:pointer" onclick="goSales(\'تم التواصل\')">📨 <b>'+WI.leads+'</b> عميل اتبعتلهم ولسه ماردوش. <b style="color:#0f766e">افتح القايمة ←</b></div>':'')+(wait.length?'<div class="tl">'+wait.map(function(w){var old=Date.now()-new Date(w.sentAt)>86400000;
     return '<div class="ti" style="--dot:'+(old?'#ef4444':'#f2b705')+'"><div class="t"><span class="badge k">'+esc(w.channel||'')+'</span>'+esc(w.who)+'</div>'+
       '<div class="s">'+esc(w.what||'')+' · <span class="due '+(old?'late':'today')+'">'+ago(w.sentAt)+'</span></div>'+
       '<div class="acts">'+(w.phone?'<a class="btn sm wa" target="_blank" href="https://wa.me/'+waNumber(w.phone)+'">واتساب</a>':'')+
       '<button class="btn sm teal" onclick="waitDone(\''+w.id+'\',\'رد\')">ردّ ✓</button><button class="btn sm ghost" onclick="waitDone(\''+w.id+'\',\'مفيش رد\')">مفيش رد</button>'+
-      '<button class="btn sm ghost" onclick="editWait(\''+w.id+'\')">تعديل</button></div></div>'}).join('')+'</div>':'<div class="empty">مفيش حد مستني رده.</div>');
+      '<button class="btn sm ghost" onclick="editWait(\''+w.id+'\')">تعديل</button></div></div>'}).join('')+'</div>':WI.leads?'':'<div class="empty">مفيش حد مستني رده.</div>');
   h+=grp('🔵 جاي',next);
   return h;
 }
