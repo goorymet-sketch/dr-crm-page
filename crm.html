@@ -554,7 +554,7 @@ function nextUp(){var n=followUps()[0];return n?'مفيش حاجة النهار�
 function vMap(){
   if(!db.waiting)db.waiting=[];
   var now=new Date(),t1=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
-  var got=incomeTotal(),left=Math.max(0,GOAL.amount-got),end=new Date(GOAL.end+'T23:59:59');
+  var got=incomeTotal(),left=Math.round(finCalc().gap),extra=left-Math.max(0,GOAL.amount-got),end=new Date(GOAL.end+'T23:59:59');
   var days=Math.max(1,Math.ceil((end-now)/86400000)),pct=Math.min(100,Math.round(got*100/GOAL.amount));
   var deals=openDeals(),wt=deals.reduce(function(a,d){return a+d.w},0);
   var fu=followUps().filter(function(f){return new Date(f.x.followUp)<t1});
@@ -566,7 +566,8 @@ function vMap(){
   // الهدف
   var h='<div class="goalbox">'+ring(pct,118,'#f2b705',pct+'%','من الهدف')+
     '<div class="gt"><div class="big">🎯 '+money(GOAL.amount)+' جنيه قبل '+new Date(GOAL.end).toLocaleDateString('ar-EG')+'</div>'+
-    '<div style="margin-top:4px">اتحصّل <b>'+money(got)+'</b> · فاضل <b>'+money(left)+'</b></div>'+
+    '<div style="margin-top:4px">اتحصّل <b>'+money(got)+'</b> · '+(left?'الناقص <b>'+money(left)+'</b>':'<b>✅ الهدف هيتحقق بأرقام حساباتي</b>')+'</div>'+
+    (left&&extra>0?'<div style="font-size:13px;opacity:.85;margin-top:2px;cursor:pointer" onclick="go(\'fin\')">منهم '+money(extra)+' عجز متوقع في مصاريفك لحد الميعاد. التفاصيل في حساباتي ←</div>':'')+
     '<div class="chips"><span class="chip">⏳ '+days+' يوم</span><span class="chip">📆 محتاج '+money(Math.ceil(left/days))+' / يوم</span>'+
     '<span class="chip">💰 متوقع '+money(Math.round(wt))+'</span><span class="chip">✈️ يعني '+money(Math.ceil(left/commNight()))+' ليلة/فرد وساطة</span></div></div></div>';
   h+=todayBlock(fu);
