@@ -152,6 +152,19 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--teal);font-size:
 .nt{margin-top:6px;font-size:13px}
 .nt summary{cursor:pointer;color:#0f766e;font-weight:700;padding:4px 0}
 .nt div{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;border-radius:10px;padding:8px 10px;color:#0f172a}
+.sg{margin-top:12px}
+.sg .gh{font-size:13px;font-weight:800;color:var(--navy);cursor:pointer;display:flex;gap:6px;align-items:center;padding:4px 0}
+.sg .gh.on{text-decoration:underline}
+.sg .gh small{font-weight:600;color:var(--muted)}
+.chs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sch{border:2px solid transparent;background:color-mix(in srgb,var(--c) 14%,#fff);color:#0f172a;border-radius:20px;padding:6px 12px;font:700 13px Cairo;cursor:pointer}
+.sch b{color:#fff;background:var(--c);border-radius:10px;padding:0 8px;margin-inline-end:6px}
+.sch.on{border-color:var(--c)}
+.pill{border:0;background:var(--c);color:#fff;border-radius:20px;padding:6px 14px;font:700 13px Cairo;cursor:pointer}
+.card.st{border-right:6px solid var(--c)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pick button{border:2px solid var(--c);background:#fff;color:#0f172a;border-radius:12px;padding:10px 6px;font:700 14px Cairo;cursor:pointer}
+.pick button.on{background:var(--c);color:#fff}
 .hint{font-size:12px;color:var(--muted);margin-top:4px}
 </style>
 </head>
@@ -200,7 +213,37 @@ var firebaseConfig={
 var DOC_PATH=['crmData','simple'];
 var KEY='dr_simple_crm_v1';
 
-var STAGES_SALES=['جديد','تم التواصل','رد','مهتم','عرض سعر','تم البيع','خسارة'];
+// حالات العملاء. المفتاح (k) هو اللي بيتحفظ في الداتا وماينفعش يتغير، والاسم (l) هو اللي بيظهر.
+// كل حالة تحت مجموعة بتجاوب على سؤال واحد: الدور على مين؟
+var ST_G=[
+  {k:'g:me',l:'🔴 دورك إنت',h:'ابدأ من هنا',st:[
+    {k:'رد',l:'رد ومستني ردك',c:'#dc2626'},
+    {k:'مهتم',l:'مهتم',c:'#c2410c'},
+    {k:'جديد',l:'لسه ماتكلمش',c:'#2563eb'}]},
+  {k:'g:wait',l:'⏳ مستنيين ردهم',h:'اتبعتلهم والدور عليهم',st:[
+    {k:'تم التواصل',l:'لسه ماردش',c:'#a16207'},
+    {k:'رد آلي',l:'رد آلي بس',c:'#7c6f2a'},
+    {k:'مستني تفاصيل',l:'مستني منه تفاصيل',c:'#0f766e'},
+    {k:'عرض سعر',l:'اتبعتله سعر',c:'#7c3aed'}]},
+  {k:'g:side',l:'💤 على جنب',h:'مش محتاجين رسالة دلوقتي',st:[
+    {k:'هيكلمونا هم',l:'هيكلمونا هم',c:'#0e7490'},
+    {k:'مش محتاج دلوقتي',l:'مش محتاج دلوقتي',c:'#64748b'},
+    {k:'ماعندوش واتساب',l:'ماعندوش واتساب',c:'#9d174d'},
+    {k:'رقم محتاج تأكيد',l:'رقم محتاج تأكيد',c:'#be185d'}]},
+  {k:'g:done',l:'🏁 خلصوا',h:'',st:[
+    {k:'تم البيع',l:'تم البيع',c:'#15803d'},
+    {k:'خسارة',l:'مرفوض',c:'#475569'}]}];
+var STAGES_SALES=[],ST={};
+ST_G.forEach(function(g){g.st.forEach(function(x){STAGES_SALES.push(x.k);ST[x.k]={l:x.l,c:x.c,g:g.k,i:STAGES_SALES.length}})});
+function stL(k){return ST[k]?ST[k].l:(k||'من غير حالة')}
+function stC(k){return ST[k]?ST[k].c:'#64748b'}
+function stIn(x,g){return !!ST[x.stage]&&ST[x.stage].g===g}
+function stMatch(x,f){return f.indexOf('g:')===0?stIn(x,f):x.stage===f}
+// بيقبل المفتاح أو الاسم اللي ظاهر على الشاشة
+function stKey(v){if(ST[v])return v;return STAGES_SALES.filter(function(k){return ST[k].l===v})[0]||''}
+// الحالة من إمتى: stageAt بيتسجل مع كل تغيير، والقديم مالوش تاريخ مؤكد فبنستخدم آخر تعديل
+function stSince(x){return x.stageAt||x.lastContact||x.updated}
+function byStage(a,b){return ((ST[a.stage]||{i:99}).i-(ST[b.stage]||{i:99}).i)||(num(b.updated)-num(a.updated))}
 var STAGES_BROKER=['جديد','تفاوض أسعار','أسعار متاحة','عرض لشركة','حجز مؤكد','عمولة محصلة','مرفوض'];
 // الشغلانات التلاتة: كل عميل في المبيعات تابع لواحدة. SVC_N مش شغلانة، دي علامة للقديم اللي لسه ماتصنفش
 var SVC_B='وساطة جروبات',SVC_M='تسويق سياحة',SVC_D='بيع داتا',SVC_N='محتاجة تتصنف';
@@ -231,7 +274,7 @@ var SCHEMA={
     {k:'name',l:'اسم العميل / الشركة',req:1},
     {adv:1,k:'company',l:'شركة / جهة العميل'},
     {k:'phone',l:'رقم الواتساب',t:'tel'},
-    {k:'stage',l:'المرحلة',t:'select',o:STAGES_SALES},
+    {k:'stage',l:'الحالة',t:'select',o:STAGES_SALES,lab:stL},
     {adv:1,k:'value',l:'قيمة الصفقة',t:'number'},
     {adv:1,k:'deposit',l:'المقدم المدفوع (تسويق وداتا)',t:'number'},
     {adv:1,k:'prob',l:'احتمال القفل % (تقدير)',t:'number'},
@@ -299,9 +342,9 @@ function svcOf(x){
 }
 function isOpenLead(x){return WON.indexOf(x.stage)<0&&LOST.indexOf(x.stage)<0}
 function isOpenReq(x){return LOST.indexOf(x.stage)<0&&x.stage!=='عمولة محصلة'}
-// مستني رد = عملاء "تم التواصل" + القايمة اليدوي، واللي موجود في الاتنين بنفس الرقم بيتعد مرة واحدة
+// مستني رد = مجموعة "مستنيين ردهم" + القايمة اليدوي، واللي موجود في الاتنين بنفس الرقم بيتعد مرة واحدة
 function waitInfo(){
-  var L=db.sales.filter(function(x){return x.stage==='تم التواصل'}),ph={};L.forEach(function(x){if(x.phone)ph[waNumber(x.phone)]=1});
+  var L=db.sales.filter(function(x){return stIn(x,'g:wait')}),ph={};L.forEach(function(x){if(x.phone)ph[waNumber(x.phone)]=1});
   var man=(db.waiting||[]).filter(function(w){return w.status==='مستني'}),only=man.filter(function(w){return !(w.phone&&ph[waNumber(w.phone)])});
   return {leads:L.length,man:man,total:L.length+only.length}}
 function bySvc(v){return db.sales.filter(function(x){return svcOf(x)===v})}
@@ -535,12 +578,30 @@ function ring(p,sz,col,inner,sub){p=Math.max(0,Math.min(100,p||0));var r=sz/2-8,
   '<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-p/100)).toFixed(1)+'" transform="rotate(-90 '+cx+' '+cx+')"/>'+
   '<text x="50%" y="'+(sub?'45%':'50%')+'" dominant-baseline="middle" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="'+Math.round(sz/5)+'" fill="currentColor">'+inner+'</text>'+
   (sub?'<text x="50%" y="66%" dominant-baseline="middle" text-anchor="middle" font-family="Cairo" font-size="'+Math.round(sz/10)+'" fill="currentColor" opacity=".7">'+sub+'</text>':'')+'</svg>'}
-var ST_COL={'عرض سعر':'#f97316','تم البيع':'#16a34a','خسارة':'#ef4444'};
 function funnel(arr,stages,clickFn,cur){
   var cnt=stages.map(function(s){return arr.filter(function(x){return x.stage===s}).length}),mx=Math.max.apply(null,cnt.concat([1]));
   return '<div class="fun">'+stages.map(function(s,i){var w=Math.max(8,Math.round(cnt[i]*100/mx));
-    return '<div class="fr'+(cur===s?' on':'')+'" onclick="'+clickFn+'(\''+esc(s)+'\')"><div class="fl">'+esc(s)+'</div><div class="fb"><i style="width:'+w+'%;background:'+(ST_COL[s]||COLORS[i%COLORS.length])+'">'+cnt[i]+'</i></div></div>'}).join('')+'</div>'}
+    return '<div class="fr'+(cur===s?' on':'')+'" onclick="'+clickFn+'(\''+esc(s)+'\')"><div class="fl">'+esc(s)+'</div><div class="fb"><i style="width:'+w+'%;background:'+COLORS[i%COLORS.length]+'">'+cnt[i]+'</i></div></div>'}).join('')+'</div>'}
 function node(ic,nm,big,sb,col,goTo){return '<div class="node" style="--c:'+col+'" onclick="go(\''+goTo+'\')"><div class="ic">'+ic+'</div><div class="nm">'+nm+'</div><div class="bg">'+big+'</div><div class="sb">'+sb+'</div></div>'}
+// لوحة الحالات: كل مجموعة وتحتها حالاتها بالعدد، والفاضي مابيظهرش
+function board(arr,fn,cur){
+  var h=ST_G.map(function(g){
+    var on=g.st.map(function(x){return {x:x,n:arr.filter(function(y){return y.stage===x.k}).length}}).filter(function(o){return o.n||cur===o.x.k});
+    if(!on.length)return '';
+    var t=on.reduce(function(a,o){return a+o.n},0);
+    return '<div class="sg"><div class="gh'+(cur===g.k?' on':'')+'" onclick="'+fn+'(\''+g.k+'\')">'+g.l+' ('+t+')'+(g.h?' <small>'+g.h+'</small>':'')+'</div><div class="chs">'+
+      on.map(function(o){return '<button class="sch'+(cur===o.x.k?' on':'')+'" style="--c:'+o.x.c+'" onclick="'+fn+'(\''+o.x.k+'\')"><b>'+o.n+'</b>'+o.x.l+'</button>'}).join('')+'</div></div>'}).join('');
+  var un=arr.filter(function(y){return !ST[y.stage]}).length;
+  if(un)h+='<div class="hint">وفيه '+un+' من غير حالة.</div>';
+  return h||'<div class="hint">مفيش عملاء هنا لسه.</div>'}
+function pickStage(id){var x=db.sales.find(function(i){return i.id===id});if(!x)return;
+  document.getElementById('mbody').innerHTML='<h3 style="margin:0;color:var(--navy)">'+esc(x.name)+'</h3><div class="hint">وصل لفين؟ دوس على الحالة وهتتحفظ على طول.</div>'+
+    ST_G.map(function(g){return '<label>'+g.l+'</label><div class="pick">'+g.st.map(function(o){return '<button class="'+(x.stage===o.k?'on':'')+'" style="--c:'+o.c+'" onclick="closeM();setStage(\'sales\',\''+x.id+'\',\''+o.k+'\')">'+o.l+'</button>'}).join('')+'</div>'}).join('')+
+    '<div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeM()">إلغاء</button></div>';
+  openM()}
+function pill(x){return '<button class="pill" style="--c:'+stC(x.stage)+'" onclick="pickStage(\''+x.id+'\')">'+esc(stL(x.stage))+' ▾</button>'}
+// اللي ماعندوش واتساب بيظهرله زرار اتصال
+function contactBtn(x,name){return !x.phone?'':x.stage==='ماعندوش واتساب'?'<a class="btn sm" href="tel:'+esc(String(x.phone).replace(/[^\d+]/g,''))+'">📞 اتصال</a>':'<a class="btn sm wa" target="_blank" href="'+esc(waLink(x.phone,name))+'">واتساب</a>'}
 function goStage(sec,s){tab=sec;q='';fSvc='';fStage=s;curCo='';render();window.scrollTo(0,0)}
 function goSales(s){goStage('sales',s)}
 function goBroker(s){goStage('broker',s)}
@@ -552,10 +613,10 @@ function secStage(s){fStage=fStage===s?'':s;render()}
 
 /* ================== 🗺 الخريطة (الرئيسية) ================== */
 function svcNode(v){var I=SVC_INFO[v],a=bySvc(v).filter(isOpenLead);
-  function n(st){return a.filter(function(x){return x.stage===st}).length}
-  var f=n('جديد'),w=n('تم التواصل');
+  function n(f){return a.filter(function(x){return stMatch(x,f)}).length}
+  var f=n('جديد'),L=[['🔴',n('g:me')-f,'مستنيين ردك'],['🆕',f,'لسه ماتكلموش'],['⏳',n('g:wait'),'مستنيين ردهم'],['💤',n('g:side'),'على جنب']].filter(function(l){return l[1]});
   return '<div class="node" style="--c:'+I.c+'" onclick="goSvc(\''+v+'\')"><div class="ic">'+I.ic+'</div><div class="nm">'+v+'</div><div class="bg">'+a.length+'</div>'+
-    '<div class="sb">'+f+' لسه ماتكلموش<br>'+w+' مستني رد<br><b>'+(a.length-f-w)+' ردوا</b></div></div>'}
+    '<div class="sb">'+(L.map(function(l){return l[0]+' '+l[1]+' '+l[2]}).join('<br>')||'فاضي')+'</div></div>'}
 function todayBlock(fu){
   return '<h2>⏰ النهارده والمتأخر ('+fu.length+')</h2>'+(fu.length?'<div class="tl">'+fu.slice(0,6).map(tlItem).join('')+'</div>'+(fu.length>6?'<button class="btn ghost sm" style="margin-bottom:14px" onclick="go(\'follow\')">عرض الكل ('+fu.length+') ←</button>':'')
     :'<div class="empty" style="margin-bottom:14px">'+nextUp()+'</div>')}
@@ -582,6 +643,7 @@ function vMap(){
   h+=todayBlock(fu);
   var un=bySvc(SVC_N).length;if(un)h+='<div class="box" style="cursor:pointer" onclick="goSvc(SVC_N)">❓ <b>'+un+'</b> عميل محتاج يتصنف: وساطة ولا تسويق ولا داتا؟ <b style="color:#0f766e">صنّفهم ←</b></div>';
   // الخريطة الذهنية
+  h+='<div class="box"><b>🤝 كل العملاء: الدور على مين؟</b><div class="hint">دوس على أي حالة تفتح شركاتها</div>'+board(db.sales,'goSales')+'</div>';
   h+='<div class="mm"><div class="core">Digital Reach<small>'+now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</small></div><div class="stem"></div><div class="branches">'+
     node('⏰','المتابعة',fu.length,'النهارده والمتأخر · '+wait+' مستني رد',fu.length?'#ef4444':'#14b8a6','follow')+
     svcNode(SVC_B)+svcNode(SVC_M)+svcNode(SVC_D)+
@@ -591,8 +653,7 @@ function vMap(){
     node('💰','الفلوس',money(mn.i-mn.o),'صافي الشهر ده','#16a34a','money')+
     '</div></div>';
   // مراحل
-  h+='<div class="grid2"><div class="box"><b>🤝 المبيعات: كل العملاء</b><div class="hint">دوس على أي مرحلة تفتح عملاءها</div>'+funnel(db.sales,STAGES_SALES,'goSales')+'</div>'+
-     '<div class="box"><b>🧳 مراحل طلبات الجروبات</b><div class="hint">دوس على أي مرحلة تفتح طلباتها</div>'+funnel(db.broker,STAGES_BROKER,'goBroker')+'</div></div>';
+  h+='<div class="box"><b>🧳 مراحل طلبات الجروبات</b><div class="hint">دوس على أي مرحلة تفتح طلباتها</div>'+funnel(db.broker,STAGES_BROKER,'goBroker')+'</div>';
   // الشركات
   if(db.companies.length){h+='<h2>🏢 الشركات</h2><div class="bubs">'+db.companies.slice().sort(function(a,b){return (b.updated||0)-(a.updated||0)}).slice(0,8).map(bubble).join('')+'</div>'}
   // أقرب فلوس
@@ -623,9 +684,9 @@ function tlItem(f){
   var coId=f.sec==='plan'?x.id.split('|')[0]:f.sec==='companies'?x.id:'';
   var col=di?({late:'#ef4444',today:'#f2b705',next:'#14b8a6'})[di.c]:'#14b8a6';
   return '<div class="ti" style="--dot:'+col+'"><div class="t"><span class="badge k">'+esc(f.tag)+'</span>'+esc(f.title)+'</div>'+
-    '<div class="s">'+(di?'<span class="due '+di.c+'">'+di.l+'</span> ':'')+(x.stage?esc(x.stage)+' · ':'')+(long?'':esc(x.note||''))+'</div>'+
+    '<div class="s">'+(di?'<span class="due '+di.c+'">'+di.l+'</span> ':'')+(x.stage?esc(f.sec==='sales'?stL(x.stage):x.stage)+' · ':'')+(long?'':esc(x.note||''))+'</div>'+
     (long?'<details class="nt"><summary>📄 اقرا الرسالة / الملاحظات</summary><div>'+esc(x.note)+'</div></details>':'')+
-    '<div class="acts">'+(x.note?'<button class="btn sm ghost" onclick="copyNote(\''+f.sec+'\',\''+x.id+'\',this)">📋 نسخ</button>':'')+(x.phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(x.phone,name))+'">واتساب</a>':'')+
+    '<div class="acts">'+(x.note?'<button class="btn sm ghost" onclick="copyNote(\''+f.sec+'\',\''+x.id+'\',this)">📋 نسخ</button>':'')+contactBtn(x,name)+(f.sec==='sales'?pill(x):'')+
     '<button class="btn sm teal" onclick="doneFu(\''+f.sec+'\',\''+x.id+'\')">تم ✓</button>'+
     '<button class="btn sm ghost" onclick="snooze(\''+f.sec+'\',\''+x.id+'\')">بكرة</button>'+
     (coId?'<button class="btn sm ghost" onclick="openCo(\''+coId+'\')">فتح الشركة</button>':'<button class="btn sm ghost" onclick="openForm(\''+f.sec+'\',\''+x.id+'\')">تعديل</button>')+'</div></div>';
@@ -754,11 +815,11 @@ function staff(){
   var late=fu.filter(function(f){return dueInfo(f.x.followUp)&&dueInfo(f.x.followUp).c==='late'});
   var waitOld=(db.waiting||[]).filter(function(w){return w.status==='مستني'&&dSince(w.sentAt)>=2});
   // سارة — الرسايل والمتابعات مع العملاء
-  function bySt(st,d){return db.sales.filter(function(x){return st.indexOf(x.stage)>=0&&!x.followUp&&dSince(x.updated)>=d}).sort(function(a,b){return num(b.updated)-num(a.updated)})}
+  function bySt(st,d){return db.sales.filter(function(x){return st.indexOf(x.stage)>=0&&!x.followUp&&dSince(stSince(x))>=d}).sort(function(a,b){return num(b.updated)-num(a.updated)})}
   var fresh=bySt(['جديد'],0),stuck=bySt(['مهتم','عرض سعر'],3),silent=bySt(['تم التواصل'],3),replied=bySt(['رد'],0);
-  function sJob(x,sub){return job(x.name+(x.stage==='جديد'?'':' — '+x.stage),svcOf(x)+' · '+sub,bWa(x.phone,x.name)+bEd('sales',x.id))}
-  var sJobs=replied.slice(0,6).map(function(x){return sJob(x,'رد عليك، شوف الخطوة الجاية')}).concat(stuck.slice(0,4).map(function(x){return sJob(x,'واقف من '+dSince(x.updated)+' يوم')}))
-    .concat(silent.slice(0,4).map(function(x){return sJob(x,'ماردش من '+dSince(x.updated)+' يوم، ابعت متابعة واحدة')}))
+  function sJob(x,sub){return job(x.name,svcOf(x)+' · '+sub,contactBtn(x,x.name)+pill(x))}
+  var sJobs=replied.slice(0,6).map(function(x){return sJob(x,'رد عليك، شوف الخطوة الجاية')}).concat(stuck.slice(0,4).map(function(x){return sJob(x,'واقف من '+dSince(stSince(x))+' يوم')}))
+    .concat(silent.slice(0,4).map(function(x){return sJob(x,'ماردش من '+dSince(stSince(x))+' يوم، ابعت متابعة واحدة')}))
     .concat(waitOld.slice(0,4).map(function(w){return job('ابعت تاني لـ '+w.who,'مستني رده '+ago(w.sentAt),(w.phone?'<a class="btn sm wa" target="_blank" href="https://wa.me/'+waNumber(w.phone)+'">واتساب</a>':'')+'<button class="btn sm teal" onclick="waitDone(\''+w.id+'\',\'رد\')">ردّ ✓</button>')}))
     .concat(fresh.slice(0,5).map(function(x){return job(x.name,svcOf(x)+' · لسه ماتكلمش',bWa(x.phone,x.name)+'<button class="btn sm teal" onclick="setStage(\'sales\',\''+x.id+'\',\'تم التواصل\')">كلمته ✓</button>')}));
   // طارق — المدير: المتابعات والطلبات والفلوس
@@ -786,7 +847,7 @@ function staff(){
   var mk=bySvc(SVC_M),hot=mk.filter(function(x){return x.stage==='مهتم'||x.stage==='عرض سعر'}),won=mk.filter(function(x){return x.stage==='تم البيع'}),noDep=won.filter(function(x){return !num(x.deposit)});
   out.push({id:'mariam',av:'🎬',nm:'مريم',rl:'الميديا: صور وريلز وكابشن',c:'#ec4899',n:hot.length+noDep.length,
     say:hot.length||won.length?(hot.length?hot.length+' مهتمين بالتسويق، جهّز لهم عينة. ':'')+(won.length?won.length+' عميل تسويق'+(noDep.length?'، منهم '+noDep.length+' المقدم مش متسجل. ماتبدأش قبله.':'.'):''):'مفيش حد مهتم بالتسويق لسه. أول شركة ترد من قايمة التسويق، نجهز لها عينة.',
-    jobs:hot.slice(0,5).map(function(x){return job(x.name+' — '+x.stage,'عينة ريل أو تصميم',bWa(x.phone,x.name)+bEd('sales',x.id))}).concat(noDep.slice(0,4).map(function(x){return job(x.name,'سجّل المقدم من "تفاصيل أكتر"',bEd('sales',x.id))})),
+    jobs:hot.slice(0,5).map(function(x){return job(x.name+' — '+stL(x.stage),'عينة ريل أو تصميم',bWa(x.phone,x.name)+bEd('sales',x.id))}).concat(noDep.slice(0,4).map(function(x){return job(x.name,'سجّل المقدم من "تفاصيل أكتر"',bEd('sales',x.id))})),
     ask:'مريم، اعملي عينة ريل لشركة سياحة'});
   return {list:out,fu:fu,late:late,c:c,fresh:fresh,replied:replied,stuck:stuck,silent:silent,waitOld:waitOld,collect:collect,rStuck:rStuck};
 }
@@ -828,7 +889,7 @@ function vFollow(){
   h+='<div class="hint" style="margin-bottom:10px">🔔 '+(db.settings.remUrl?'التنبيهات شغالة: إيميل قبل كل متابعة بـ 15 دقيقة + ملخص 9 الصبح.':'التنبيهات لسه مش متفعلة — من ⚙ إعدادات.')+'</div>';
   function grp(t,a){return '<h2>'+t+' ('+a.length+')</h2>'+(a.length?'<div class="tl">'+a.map(tlItem).join('')+'</div>':'<div class="empty">لا يوجد</div>')}
   h+=grp('🔴 متأخر',late)+grp('🟡 النهارده',today);
-  h+='<h2>⏳ مستني رد ('+WI.total+')</h2>'+(WI.leads?'<div class="box" style="cursor:pointer" onclick="goSales(\'تم التواصل\')">📨 <b>'+WI.leads+'</b> عميل اتبعتلهم ولسه ماردوش. <b style="color:#0f766e">افتح القايمة ←</b></div>':'')+(wait.length?'<div class="tl">'+wait.map(function(w){var old=Date.now()-new Date(w.sentAt)>86400000;
+  h+='<h2>⏳ مستني رد ('+WI.total+')</h2>'+(WI.leads?'<div class="box" style="cursor:pointer" onclick="goSales(\'g:wait\')">📨 <b>'+WI.leads+'</b> عميل اتبعتلهم والدور عليهم. <b style="color:#0f766e">افتح القايمة ←</b></div>':'')+(wait.length?'<div class="tl">'+wait.map(function(w){var old=Date.now()-new Date(w.sentAt)>86400000;
     return '<div class="ti" style="--dot:'+(old?'#ef4444':'#f2b705')+'"><div class="t"><span class="badge k">'+esc(w.channel||'')+'</span>'+esc(w.who)+'</div>'+
       '<div class="s">'+esc(w.what||'')+' · <span class="due '+(old?'late':'today')+'">'+ago(w.sentAt)+'</span></div>'+
       '<div class="acts">'+(w.phone?'<a class="btn sm wa" target="_blank" href="https://wa.me/'+waNumber(w.phone)+'">واتساب</a>':'')+
@@ -877,9 +938,9 @@ function vCompany(){
   // العملاء
   var leads=s.leads.slice();
   if(q){var ql=q.toLowerCase();leads=leads.filter(function(x){return JSON.stringify(x).toLowerCase().indexOf(ql)>=0})}
-  if(fStage)leads=leads.filter(function(x){return x.stage===fStage});
-  leads.sort(function(a,b){return (b.updated||0)-(a.updated||0)});
-  h+='<h2>👥 عملاء '+esc(c.name)+'</h2><div class="box">'+funnel(s.leads,STAGES_SALES,'coStage',fStage)+'<div class="hint">دوس على مرحلة تفلتر العملاء — ودوس تاني تلغي الفلتر</div></div>';
+  if(fStage)leads=leads.filter(function(x){return stMatch(x,fStage)});
+  leads.sort(byStage);
+  h+='<h2>👥 عملاء '+esc(c.name)+'</h2><div class="box">'+board(s.leads,'coStage',fStage)+'<div class="hint">دوس على حالة تفلتر العملاء — ودوس تاني تلغي الفلتر</div></div>';
   h+='<div class="row"><input placeholder="بحث بالاسم أو الرقم..." value="'+esc(q)+'" oninput="q=this.value;refreshCoLeads()">'+
     '<button class="btn gold" onclick="openForm(\'sales\',\'\',\''+c.id+'\')">+ عميل</button><button class="btn teal" onclick="openImport(\''+c.id+'\')">⬆ رفع أرقام</button><button class="btn ghost" onclick="openForm(\'money\',\'\',\''+c.id+'\')">+ فلوس</button></div>';
   h+='<div id="lst">'+listHtml(leads.slice(0,300),'sales')+(leads.length>300?'<div class="empty">ظاهر أول 300 — استخدم البحث</div>':'')+'</div>';
@@ -887,7 +948,7 @@ function vCompany(){
 }
 function refreshCoLeads(){var s=coStats(co(curCo)),leads=s.leads.slice();
   if(q){var ql=q.toLowerCase();leads=leads.filter(function(x){return JSON.stringify(x).toLowerCase().indexOf(ql)>=0})}
-  if(fStage)leads=leads.filter(function(x){return x.stage===fStage});leads.sort(function(a,b){return (b.updated||0)-(a.updated||0)});
+  if(fStage)leads=leads.filter(function(x){return stMatch(x,fStage)});leads.sort(byStage);
   document.getElementById('lst').innerHTML=listHtml(leads.slice(0,300),'sales')}
 function getStep(id){var c=co(curCo);return (c.plan||[]).find(function(p){return p.id===id})}
 function togStep(id){var p=getStep(id);p.done=!p.done;co(curCo).updated=Date.now();save();render()}
@@ -924,17 +985,17 @@ function delCo(id){var n=db.sales.filter(function(x){return x.companyId===id}).l
 function filtered(sec){var arr=db[sec].slice();
   if(q){var ql=q.toLowerCase();arr=arr.filter(function(x){return (JSON.stringify(x)+coName(x.companyId)).toLowerCase().indexOf(ql)>=0})}
   if(sec==='sales'&&fSvc)arr=arr.filter(function(x){return svcOf(x)===fSvc});
-  if(fStage)arr=arr.filter(function(x){return x.stage===fStage});
-  arr.sort(function(a,b){return (b.updated||0)-(a.updated||0)});return arr}
+  if(fStage)arr=arr.filter(function(x){return stMatch(x,fStage)});
+  arr.sort(sec==='sales'?byStage:function(a,b){return (b.updated||0)-(a.updated||0)});return arr}
 function vSec(){
-  var sc=SCHEMA[tab],arr=filtered(tab),sales=tab==='sales',stages=sales?STAGES_SALES:STAGES_BROKER;
+  var sc=SCHEMA[tab],arr=filtered(tab),sales=tab==='sales';
   var base=sales&&fSvc?bySvc(fSvc):db[tab],I=sales&&fSvc?SVC_INFO[fSvc]:null;
   var other=sales?['broker','🧳 طلبات الجروبات']:['sales','🤝 المبيعات'];
   var h='<div class="row back"><button class="btn ghost sm" onclick="go(\'map\')">→ الخريطة</button><button class="btn ghost sm" onclick="go(\''+other[0]+'\')">'+other[1]+'</button>'+
     (sales?'':'<a class="btn ghost sm" href="jisr.html">✈️ صفحة الوساطة</a>')+'</div>';
   if(sales)h+='<div class="seg">'+[''].concat(SVCS,bySvc(SVC_N).length?[SVC_N]:[]).map(function(v){return '<button class="'+(fSvc===v?'on':'')+'" onclick="goSvc(\''+v+'\')">'+(v?SVC_INFO[v].ic+' '+v:'الكل')+' ('+(v?bySvc(v).length:db.sales.length)+')</button>'}).join('')+'</div>';
   if(I)h+='<div class="box pb" style="--c:'+I.c+'"><b>'+I.ic+' '+fSvc+'</b><br>العميل: '+I.who+'.<br>'+I.how+(fSvc===SVC_B?'<br>عمولتك: '+commUsd()+' دولار للفرد في الليلة.':'')+'</div>';
-  return h+'<div class="box"><b>'+(sales?(fSvc||'🤝 المبيعات'):'🧳 طلبات الجروبات')+' ('+base.length+')</b>'+funnel(base,stages,'secStage',fStage)+'<div class="hint">دوس على مرحلة تفلتر — ودوس تاني تلغي الفلتر</div></div>'+
+  return h+'<div class="box"><b>'+(sales?(fSvc||'🤝 المبيعات'):'🧳 طلبات الجروبات')+' ('+base.length+')</b>'+(sales?board(base,'secStage',fStage):funnel(base,STAGES_BROKER,'secStage',fStage))+'<div class="hint">دوس على '+(sales?'حالة':'مرحلة')+' تفلتر — ودوس تاني تلغي الفلتر</div></div>'+
     '<div class="row"><input placeholder="بحث بالاسم أو الرقم أو الشركة..." value="'+esc(q)+'" oninput="q=this.value;renderList()">'+
     '<button class="btn gold" onclick="openForm(\''+tab+'\')">+ '+sc.name+'</button>'+(sales?'<button class="btn teal" onclick="openImport(\'\')">⬆ رفع أرقام</button>':'')+'</div><div id="lst">'+listWrap(arr)+'</div>';
 }
@@ -945,24 +1006,26 @@ function listWrap(arr){return listHtml(arr.slice(0,300),tab)+(arr.length>300?'<d
 function renderList(){document.getElementById('lst').innerHTML=listWrap(filtered(tab))}
 function listHtml(arr,sec){
   if(!arr.length)return '<div class="empty">مفيش حاجة هنا. دوس "+" أو ارفع ملف أرقام.</div>';
-  var stages=sec==='sales'?STAGES_SALES:STAGES_BROKER;
+  var stages=STAGES_BROKER;
   return '<div class="list">'+arr.map(function(x){
     var cls=WON.indexOf(x.stage)>=0?'won':LOST.indexOf(x.stage)>=0?'lost':'';
     var di=dueInfo(x.followUp),name=sec==='broker'?(x.contact||x.name):x.name;
     var sub=sec==='sales'?[x.company,x.phone,x.value?money(x.value)+' ج':'']:[x.contact,x.phone,x.city,x.pax?x.pax+' فرد'+(x.nights?' × '+x.nights+' ليلة':''):'',x.commission?'عمولة '+money(x.commission):''];
     var opts=stages.indexOf(x.stage)<0&&x.stage?[x.stage].concat(stages):stages;
-    return '<div class="card"><div class="info click" onclick="openForm(\''+sec+'\',\''+x.id+'\')"><div class="t">'+(sec==='broker'&&x.kind?'<span class="badge k">'+esc(x.kind)+'</span>':'')+
+    return '<div class="card'+(sec==='sales'?' st" style="--c:'+stC(x.stage):'')+'"><div class="info click" onclick="openForm(\''+sec+'\',\''+x.id+'\')"><div class="t">'+(sec==='broker'&&x.kind?'<span class="badge k">'+esc(x.kind)+'</span>':'')+
       (sec==='sales'&&x.companyId&&tab!=='company'?'<span class="badge co" onclick="event.stopPropagation();openCo(\''+x.companyId+'\')">'+esc(coName(x.companyId))+'</span>':'')+(sec==='sales'&&!fSvc?'<span class="badge'+(svcOf(x)===SVC_N?' lost':'')+'">'+esc(svcOf(x))+'</span>':'')+esc(x.name)+'</div>'+
       '<div class="s">'+sub.filter(Boolean).map(esc).join(' · ')+'</div>'+
       (di?'<div class="s"><span class="due '+di.c+'">متابعة: '+di.l+'</span></div>':'')+(x.note?'<div class="s">'+esc(String(x.note).slice(0,260))+'</div>':'')+'</div>'+
-      '<div class="acts"><select class="stsel '+cls+'" onchange="setStage(\''+sec+'\',\''+x.id+'\',this.value)">'+opts.map(function(o){return '<option'+(x.stage===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'+
-      (x.phone?'<a class="btn sm wa" target="_blank" href="'+esc(waLink(x.phone,name))+'">واتساب</a>':'')+
+      '<div class="acts">'+(sec==='sales'?pill(x)+(x.stageAt&&stIn(x,'g:wait')?'<span class="hint" style="align-self:center;margin:0">'+ago(x.stageAt)+'</span>':''):'<select class="stsel '+cls+'" onchange="setStage(\''+sec+'\',\''+x.id+'\',this.value)">'+opts.map(function(o){return '<option'+(x.stage===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>')+
+      contactBtn(x,name)+
       (sec==='sales'&&svcOf(x)===SVC_N?SVCS.map(function(v){return '<button class="btn sm ghost" onclick="setSvc(\''+x.id+'\',\''+v+'\')">'+SVC_INFO[v].ic+' '+v+'</button>'}).join(''):'')+
-      (sec==='sales'&&svcOf(x)===SVC_B&&x.stage!=='جديد'&&LOST.indexOf(x.stage)<0?'<button class="btn sm ghost" onclick="newReq(\''+x.id+'\')">+ طلب جروب</button>':'')+'</div></div>';
+      (sec==='sales'&&svcOf(x)===SVC_B&&x.stage!=='جديد'&&(stIn(x,'g:me')||stIn(x,'g:wait'))?'<button class="btn sm ghost" onclick="newReq(\''+x.id+'\')">+ طلب جروب</button>':'')+'</div></div>';
   }).join('')+'</div>';
 }
-function setStage(sec,id,v){var x=db[sec].find(function(i){return i.id===id});if(!x)return;
-  x.stage=v;x.updated=Date.now();logIt(x.name+' ← '+v,SCHEMA[sec].title);save();render()}
+function setStage(sec,id,v,at){var x=db[sec].find(function(i){return i.id===id});if(!x)return false;
+  if(sec==='sales'){v=stKey(v);if(!v)return false;
+    var t=at?new Date(at).getTime():0;if(t)x.stageAt=t;else if(x.stage!==v||!x.stageAt)x.stageAt=Date.now()}
+  x.stage=v;x.updated=Date.now();logIt(x.name+' ← '+(sec==='sales'?stL(v):v),SCHEMA[sec].title);save();render();return true}
 
 /* ================== الميزانية ================== */
 function vMoney(){
@@ -1011,7 +1074,7 @@ function openImport(coId){
     '<label>الملف (xlsx / xls / csv)</label><input type="file" id="i_file" accept=".xlsx,.xls,.csv,.txt" onchange="readImpFile(this)">'+
     '<label>أو الصق هنا (كل عميل في سطر: اسم، رقم، شغلانة، ملاحظات)</label><textarea id="i_paste" placeholder="اسم الشركة, 966500000000, وساطة, ملاحظات&#10;اسم الشركة, 971500000000, داتا" oninput="readImpPaste()"></textarea>'+
     '<div id="i_map"></div>'+
-    '<label>المرحلة</label><select id="i_stage">'+STAGES_SALES.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'+
+    '<label>الحالة</label><select id="i_stage">'+STAGES_SALES.map(function(s){return '<option value="'+s+'"'+(s==='جديد'?' selected':'')+'>'+stL(s)+'</option>'}).join('')+'</select>'+
     '<label>المصدر</label><input id="i_src" value="ملف أرقام '+new Date().toISOString().slice(0,10)+'">'+
     '<label><input type="checkbox" id="i_dup" checked style="width:auto"> تجاهل الأرقام المتكررة (الموجودة قبل كده في نفس الشركة)</label>'+
     '<div id="i_msg" style="font-size:13px;margin-top:8px;color:var(--navy);font-weight:700"></div>'+
@@ -1077,7 +1140,7 @@ function doImport(){
     var key=waNumber(ph);if(dup&&seen[key]){skipD++;return}seen[key]=1;
     function g(k){return m[k]!=null&&m[k]>=0?String(r[m[k]]||'').trim():''}
     var sv=rowSvc(r);per[sv]=(per[sv]||0)+1;
-    db.sales.push({id:uid(),svc:sv,companyId:coId,name:g('name')||ph,company:g('company'),phone:ph,stage:stage,value:g('value').replace(/[^\d.]/g,''),
+    db.sales.push({id:uid(),svc:sv,companyId:coId,name:g('name')||ph,company:g('company'),phone:ph,stage:stage,stageAt:now,value:g('value').replace(/[^\d.]/g,''),
       source:src,followUp:'',note:g('note'),created:now,updated:now-i});add++;
   });
   if(coId){var c=co(coId);if(c)c.updated=now}
@@ -1092,14 +1155,14 @@ function openForm(sec,id,coId){
   var sc=SCHEMA[sec],x=id?db[sec].find(function(i){return i.id===id}):{};
   if(!x)return;
   if(!id){if(sec==='money')x={date:new Date().toISOString().slice(0,10),type:'دخل',section:'عام',companyId:coId||''};
-    if(sec==='sales')x={companyId:coId||curCo||'',svc:SVCS.indexOf(fSvc)>=0?fSvc:''};
+    if(sec==='sales')x={companyId:coId||curCo||'',svc:SVCS.indexOf(fSvc)>=0?fSvc:'',stage:'جديد'};
     if(sec==='broker'&&PRE)x=PRE;}
   PRE=null;
   var basic='',adv='';
   sc.fields.forEach(function(f){
     var v=x[f.k]==null?'':x[f.k];if(f.ask){v=id?svcOf(x):v;if(v===SVC_N)v=''}
     var s='<label>'+f.l+(f.req?' *':'')+'</label>';
-    if(f.t==='select'){var o=f.o.indexOf(v)<0&&v?[v].concat(f.o):f.o;s+='<select id="f_'+f.k+'">'+(f.ask&&!v?'<option value="">— اختار —</option>':'')+o.map(function(o){return '<option'+(v===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>';}
+    if(f.t==='select'){var o=f.o.indexOf(v)<0&&v?[v].concat(f.o):f.o;s+='<select id="f_'+f.k+'">'+(f.ask&&!v?'<option value="">— اختار —</option>':'')+o.map(function(o){return '<option value="'+esc(o)+'"'+(v===o?' selected':'')+'>'+esc(f.lab?f.lab(o):o)+'</option>'}).join('')+'</select>';}
     else if(f.t==='company')s+='<select id="f_'+f.k+'"><option value="">— بدون —</option>'+db.companies.map(function(c){return '<option value="'+c.id+'"'+(v===c.id?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select>';
     else if(f.t==='textarea')s+='<textarea id="f_'+f.k+'">'+esc(v)+'</textarea>';
     else s+='<input id="f_'+f.k+'" type="'+(f.t||'text')+'" value="'+esc(v)+'"'+(f.t==='number'?' inputmode="decimal"':'')+(f.calc?' oninput="calcComm()"':'')+'>';
@@ -1118,7 +1181,8 @@ function saveForm(sec,id){
   for(var i=0;i<sc.fields.length;i++){var f=sc.fields[i],v=document.getElementById('f_'+f.k).value.trim();
     if(f.req&&!v){alert('املا خانة: '+f.l);return}o[f.k]=v}
   o.updated=Date.now();
-  logIt((id?'تعديل ':'إضافة ')+sc.name+': '+(o.name||o.title||o.category||o.amount||'')+(o.stage?' ('+o.stage+')':''),sc.title);
+  if(sec==='sales'&&(!id||db.sales.find(function(i){return i.id===id}).stage!==o.stage))o.stageAt=Date.now();
+  logIt((id?'تعديل ':'إضافة ')+sc.name+': '+(o.name||o.title||o.category||o.amount||'')+(o.stage?' ('+(sec==='sales'?stL(o.stage):o.stage)+')':''),sc.title);
   if(id){var x=db[sec].find(function(i){return i.id===id});Object.assign(x,o)}
   else{o.id=uid();o.created=Date.now();if(sec==='companies')o.plan=[];db[sec].push(o)}
   save();closeM();
@@ -1147,7 +1211,7 @@ function quickAdd(){
 function exportJson(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
   a.download='dr-crm-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
 function exportCsv(){var cols=['القسم','الشركة','الاسم','الرقم','المرحلة','القيمة','المصدر','المتابعة','ملاحظات'];
-  var lines=[cols].concat(db.sales.map(function(x){return [svcOf(x),coName(x.companyId)||x.company,x.name,x.phone,x.stage,x.value,x.source,x.followUp,x.note]}))
+  var lines=[cols].concat(db.sales.map(function(x){return [svcOf(x),coName(x.companyId)||x.company,x.name,x.phone,stL(x.stage),x.value,x.source,x.followUp,x.note]}))
     .map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines],{type:'text/csv'}));a.download='dr-crm-clients.csv';a.click()}
 function importJson(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);
